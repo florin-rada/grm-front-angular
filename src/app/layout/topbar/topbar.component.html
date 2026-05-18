@@ -1,0 +1,18 @@
+<header
+  role="banner"
+  class="h-14 border-b border-gray-200 bg-white flex items-center justify-between px-4 flex-shrink-0"
+>
+  <span class="font-semibold text-gray-900 text-sm">
+    GitLab Runner Control Plane
+  </span>
+
+  <div
+    *ngIf="currentUser$ | async as user"
+    class="flex items-center gap-3"
+  >
+    <span class="text-sm text-gray-600">{{ user.username }}</span>
+    <app-button variant="ghost" size="sm" (click)="logout()">
+      Logout
+    </app-button>
+  </div>
+</header>

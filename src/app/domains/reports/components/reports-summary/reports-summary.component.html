@@ -1,0 +1,25 @@
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <app-kpi-card
+    title="Total Jobs"
+    [value]="summary?.totalJobs ?? null"
+    [loading]="loading"
+  ></app-kpi-card>
+
+  <app-kpi-card
+    title="Success Rate"
+    [value]="summary ? summary.successRate + '%' : null"
+    [loading]="loading"
+  ></app-kpi-card>
+
+  <app-kpi-card
+    title="Avg Duration"
+    [value]="summary ? (summary.avgDurationSeconds | duration) : null"
+    [loading]="loading"
+  ></app-kpi-card>
+
+  <app-kpi-card
+    title="Total Cost"
+    [value]="summary ? (summary.totalCost | costFormat) : null"
+    [loading]="loading"
+  ></app-kpi-card>
+</div>
