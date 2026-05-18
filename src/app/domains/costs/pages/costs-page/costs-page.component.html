@@ -1,0 +1,80 @@
+<app-page-container pageTitle="Cost Intelligence">
+  <!-- Actions bar -->
+  <div class="flex items-center justify-between mb-4">
+    <app-costs-filters
+      [teams]="knownTeams"
+      (filterChange)="onFilterChange($event)"
+      class="flex-1"
+    ></app-costs-filters>
+
+    <app-button
+      variant="secondary"
+      size="sm"
+      class="ml-4 shrink-0"
+      (click)="exportCosts()"
+    >
+      Export CSV
+    </app-button>
+  </div>
+
+  <!-- Efficiency KPIs -->
+  <div class="mb-6">
+    <app-error-state
+      *ngIf="efficiencyData.state === 'error'"
+      [message]="efficiencyData.error ?? 'Failed to load efficiency metrics'"
+      (retry)="loadAll()"
+    ></app-error-state>
+
+    <app-efficiency-panel
+      *ngIf="efficiencyData.state !== 'error'"
+      [metrics]="efficiencyData.data"
+      [loading]="efficiencyData.state === 'loading'"
+    ></app-efficiency-panel>
+  </div>
+
+  <!-- Cost Trend -->
+  <div class="mb-6">
+    <app-error-state
+      *ngIf="trendData.state === 'error'"
+      [message]="trendData.error ?? 'Failed to load cost trend'"
+      (retry)="loadAll()"
+    ></app-error-state>
+
+    <app-costs-trend-chart
+      *ngIf="trendData.state !== 'error'"
+      [data]="trendData.data"
+      [loading]="trendData.state === 'loading'"
+    ></app-costs-trend-chart>
+  </div>
+
+  <!-- Cost Breakdown -->
+  <div class="mb-6">
+    <app-error-state
+      *ngIf="breakdownData.state === 'error'"
+      [message]="breakdownData.error ?? 'Failed to load cost breakdown'"
+      (retry)="loadAll()"
+    ></app-error-state>
+
+    <app-cost-breakdown-table
+      *ngIf="breakdownData.state !== 'error'"
+      [breakdown]="breakdownData.data"
+      [groupBy]="currentFilter.groupBy ?? 'team'"
+      [loading]="breakdownData.state === 'loading'"
+    ></app-cost-breakdown-table>
+  </div>
+
+  <!-- Expensive Jobs -->
+  <div class="mb-6">
+    <app-error-state
+      *ngIf="expensiveJobsData.state === 'error'"
+      [message]="expensiveJobsData.error ?? 'Failed to load expensive jobs'"
+      (retry)="loadAll()"
+    ></app-error-state>
+
+    <app-expensive-jobs-table
+      *ngIf="expensiveJobsData.state !== 'error'"
+      [jobs]="expensiveJobsData.data"
+      [loading]="expensiveJobsData.state === 'loading'"
+    ></app-expensive-jobs-table>
+  </div>
+</app-page-container>

@@ -13,27 +13,7 @@ import { EfficiencyMetric } from '../../models/cost.model';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [KpiCardComponent, NgIf, CostFormatPipe],
-  template: `
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <app-kpi-card
-        title="Utilization"
-        [value]="metrics ? metrics.utilization + '%' : null"
-        [loading]="loading"
-      ></app-kpi-card>
-
-      <app-kpi-card
-        title="Idle Cost"
-        [value]="metrics ? metrics.idleCostPercent + '%' : null"
-        [loading]="loading"
-      ></app-kpi-card>
-
-      <app-kpi-card
-        title="Avg Cost / Job"
-        [value]="metrics ? (metrics.avgCostPerJob | costFormat) : null"
-        [loading]="loading"
-      ></app-kpi-card>
-    </div>
-  `,
+  templateUrl: './efficiency-panel.component.html',
 })
 export class EfficiencyPanelComponent {
   @Input() metrics: EfficiencyMetric | null = null;

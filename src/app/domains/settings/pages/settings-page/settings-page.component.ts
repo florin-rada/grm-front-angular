@@ -43,71 +43,7 @@ type ActiveTab = 'config' | 'thresholds' | 'ownership';
     ThresholdsFormComponent,
     OwnershipSettingsComponent,
   ],
-  template: `
-    <app-page-container pageTitle="Settings">
-      <!-- Tab navigation -->
-      <div class="flex border-b border-gray-200 mb-6 gap-0">
-        <button
-          *ngFor="let tab of tabs; trackBy: trackByTab"
-          class="px-5 py-2.5 text-sm font-medium transition-colors focus:outline-none"
-          [ngClass]="activeTab === tab.key
-            ? 'border-b-2 border-blue-600 text-blue-600'
-            : 'text-gray-600 hover:text-gray-900'"
-          (click)="setTab(tab.key)"
-        >
-          {{ tab.label }}
-        </button>
-      </div>
-
-      <!-- Cost Config tab -->
-      <ng-container *ngIf="activeTab === 'config'">
-        <app-page-spinner *ngIf="configsData.state === 'loading'"></app-page-spinner>
-        <app-error-state
-          *ngIf="configsData.state === 'error'"
-          [message]="configsData.error ?? 'Failed to load configurations'"
-          (retry)="loadConfigs()"
-        ></app-error-state>
-        <app-cost-config-table
-          *ngIf="configsData.state !== 'error'"
-          [configs]="configsData.data"
-          [loading]="configsData.state === 'loading'"
-          (configUpdated)="onConfigUpdated($event)"
-        ></app-cost-config-table>
-      </ng-container>
-
-      <!-- Thresholds tab -->
-      <ng-container *ngIf="activeTab === 'thresholds'">
-        <app-page-spinner *ngIf="thresholdsData.state === 'loading'"></app-page-spinner>
-        <app-error-state
-          *ngIf="thresholdsData.state === 'error'"
-          [message]="thresholdsData.error ?? 'Failed to load thresholds'"
-          (retry)="loadThresholds()"
-        ></app-error-state>
-        <app-thresholds-form
-          *ngIf="thresholdsData.state !== 'error'"
-          [thresholds]="thresholdsData.data"
-          (thresholdSaved)="onThresholdSaved($event)"
-        ></app-thresholds-form>
-      </ng-container>
-
-      <!-- Ownership tab -->
-      <ng-container *ngIf="activeTab === 'ownership'">
-        <app-page-spinner *ngIf="rulesData.state === 'loading'"></app-page-spinner>
-        <app-error-state
-          *ngIf="rulesData.state === 'error'"
-          [message]="rulesData.error ?? 'Failed to load ownership rules'"
-          (retry)="loadRules()"
-        ></app-error-state>
-        <app-ownership-settings
-          *ngIf="rulesData.state !== 'error'"
-          [rules]="rulesData.data"
-          (ruleUpdated)="onRuleUpdated($event)"
-          (ruleDeleted)="onRuleDeleted($event)"
-          (ruleAdded)="onRuleAdded($event)"
-        ></app-ownership-settings>
-      </ng-container>
-    </app-page-container>
-  `,
+  templateUrl: './settings-page.component.html',
 })
 export class SettingsPageComponent {
   private readonly settingsService = inject(SettingsService);

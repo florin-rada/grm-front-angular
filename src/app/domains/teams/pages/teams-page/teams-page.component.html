@@ -1,0 +1,20 @@
+<app-page-container pageTitle="Teams">
+  <app-page-spinner *ngIf="teamsData.state === 'loading'"></app-page-spinner>
+
+  <app-error-state
+    *ngIf="teamsData.state === 'error'"
+    [message]="teamsData.error ?? 'Failed to load teams'"
+    (retry)="loadTeams()"
+  ></app-error-state>
+
+  <div
+    *ngIf="teamsData.state === 'success'"
+    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+  >
+    <app-kpi-card
+      *ngFor="let team of teamsData.data; trackBy: trackById"
+      [title]="team.name"
+      [value]="team.runnerCount + ' runners'"
+    ></app-kpi-card>
+  </div>
+</app-page-container>

@@ -12,17 +12,7 @@ import { LineChartComponent } from '../../../../shared/ui/charts/line-chart.comp
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LineChartComponent, NgIf],
-  template: `
-    <div class="bg-white rounded-xl border border-gray-200 p-4">
-      <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Cost Trend</h2>
-      <app-line-chart
-        [data]="data"
-        [loading]="loading"
-        xAxisLabel="Date"
-        yAxisLabel="Daily Cost (USD)"
-      ></app-line-chart>
-    </div>
-  `,
+  templateUrl: './cost-trend-chart.component.html',
 })
 export class CostsTrendChartComponent {
   @Input() data: ChartSeries[] | null = null;

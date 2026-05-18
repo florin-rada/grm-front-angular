@@ -34,30 +34,7 @@ import { InsightsFiltersComponent } from '../../components/insights-filters/insi
     InsightsFeedComponent,
     InsightsFiltersComponent,
   ],
-  template: `
-    <app-page-container pageTitle="Insights">
-      <div class="mb-4">
-        <app-insights-filters
-          [activeFilter]="currentFilter"
-          (filterChange)="onFilterChange($event)"
-        ></app-insights-filters>
-      </div>
-
-      <app-page-spinner *ngIf="insightsData.state === 'loading'"></app-page-spinner>
-
-      <app-error-state
-        *ngIf="insightsData.state === 'error'"
-        [message]="insightsData.error ?? 'Failed to load insights'"
-        (retry)="loadInsights()"
-      ></app-error-state>
-
-      <app-insights-feed
-        *ngIf="insightsData.state === 'success'"
-        [insights]="insightsData.data"
-        (dismissed)="onDismiss($event)"
-      ></app-insights-feed>
-    </app-page-container>
-  `,
+  templateUrl: './insights-page.component.html',
 })
 export class InsightsPageComponent implements OnInit {
   private readonly insightsService = inject(InsightsService);

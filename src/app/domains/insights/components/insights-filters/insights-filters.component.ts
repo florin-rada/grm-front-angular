@@ -18,39 +18,7 @@ interface FilterOption {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgClass, NgFor],
-  template: `
-    <div class="flex flex-wrap gap-4 items-center">
-      <!-- Type filter -->
-      <div class="flex items-center gap-1">
-        <span class="text-xs text-gray-500 mr-1">Type:</span>
-        <button
-          *ngFor="let opt of typeOptions; trackBy: trackByValue"
-          class="px-3 py-1 rounded-full text-xs font-medium border transition-colors"
-          [ngClass]="activeFilter.type === opt.value || (!activeFilter.type && opt.value === '')
-            ? 'bg-blue-600 text-white border-blue-600'
-            : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'"
-          (click)="onTypeChange(opt.value)"
-        >
-          {{ opt.label }}
-        </button>
-      </div>
-
-      <!-- Severity filter -->
-      <div class="flex items-center gap-1">
-        <span class="text-xs text-gray-500 mr-1">Severity:</span>
-        <button
-          *ngFor="let opt of severityOptions; trackBy: trackByValue"
-          class="px-3 py-1 rounded-full text-xs font-medium border transition-colors"
-          [ngClass]="activeFilter.severity === opt.value || (!activeFilter.severity && opt.value === '')
-            ? 'bg-blue-600 text-white border-blue-600'
-            : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'"
-          (click)="onSeverityChange(opt.value)"
-        >
-          {{ opt.label }}
-        </button>
-      </div>
-    </div>
-  `,
+  templateUrl: './insights-filters.component.html',
 })
 export class InsightsFiltersComponent {
   @Input() activeFilter: InsightFilter = {};

@@ -15,18 +15,7 @@ import { TopOffender } from '../../models/dashboard.model';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIf, DataTableComponent, CostFormatPipe],
-  template: `
-    <div class="bg-white border rounded-xl p-4">
-      <h3 class="text-sm font-semibold text-gray-700 mb-3">Top Cost Offenders</h3>
-      <app-data-table
-        [columns]="columns"
-        [data]="offenders ?? []"
-        [loading]="loading"
-        [idField]="trackByField"
-        (rowClick)="onRowClick($event)"
-      ></app-data-table>
-    </div>
-  `,
+  templateUrl: './top-offenders-table.component.html',
 })
 export class TopOffendersTableComponent {
   @Input() offenders: TopOffender[] | null = null;

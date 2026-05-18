@@ -42,47 +42,7 @@ import { switchMap } from 'rxjs/operators';
     RunnerTableComponent,
     RunnerDrawerComponent,
   ],
-  template: `
-    <app-page-container pageTitle="Runners">
-      <div class="space-y-4">
-        <app-runner-filters
-          [teams]="teamNames"
-          (filterChange)="onFilterChange($event)"
-        ></app-runner-filters>
-
-        <app-page-spinner *ngIf="runnersData.state === 'loading'"></app-page-spinner>
-
-        <app-error-state
-          *ngIf="runnersData.state === 'error'"
-          [message]="runnersData.error ?? 'Failed to load runners'"
-          (retry)="loadRunners()"
-        ></app-error-state>
-
-        <app-runner-table
-          *ngIf="runnersData.state !== 'error'"
-          [runners]="runnersData.data?.items ?? []"
-          [loading]="isLoadingRunners"
-          [total]="runnersData.data?.total ?? 0"
-          [page]="pagination.page"
-          [pageSize]="pagination.pageSize"
-          (runnerSelect)="onRunnerSelect($event)"
-          (pageChange)="onPageChange($event)"
-          (sortChange)="onSortChange($event)"
-        ></app-runner-table>
-      </div>
-    </app-page-container>
-
-    <app-runner-drawer
-      [runner]="selectedRunner"
-      [open]="drawerOpen"
-      [insights]="runnerInsights.data"
-      [insightsLoading]="runnerInsights.state === 'loading'"
-      (closed)="drawerOpen = false"
-      (pause)="onPause($event)"
-      (unpause)="onUnpause($event)"
-      (tagsUpdated)="onTagsUpdated($event)"
-    ></app-runner-drawer>
-  `,
+  templateUrl: './runners-page.component.html',
 })
 export class RunnersPageComponent implements OnInit {
   private readonly runnersService = inject(RunnersService);

@@ -1,0 +1,41 @@
+<div class="flex flex-wrap gap-3 items-center bg-white border border-gray-200 rounded-xl p-4">
+  <!-- Date range presets -->
+  <div class="flex items-center gap-1">
+    <button
+      *ngFor="let preset of datePresets; trackBy: trackByPreset"
+      type="button"
+      [ngClass]="[
+        'px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors',
+        activePreset === preset.value
+          ? 'bg-blue-600 text-white border-blue-600'
+          : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'
+      ]"
+      (click)="onPresetClick(preset.value)"
+    >
+      {{ preset.label }}
+    </button>
+  </div>
+
+  <!-- Team filter -->
+  <select
+    class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+    [value]="selectedTeam"
+    (change)="onTeamChange($any($event.target).value)"
+  >
+    <option value="">All Teams</option>
+    <option *ngFor="let team of teams; trackBy: trackByTeam" [value]="team">
+      {{ team }}
+    </option>
+  </select>
+
+  <!-- Group by -->
+  <select
+    class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+    [value]="selectedGroupBy"
+    (change)="onGroupByChange($any($event.target).value)"
+  >
+    <option value="team">Group by Team</option>
+    <option value="project">Group by Project</option>
+    <option value="runner">Group by Runner</option>
+  </select>
+</div>

@@ -15,27 +15,7 @@ import { Runner } from '../../models/runner.model';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIf, DataTableComponent, PaginationComponent],
-  template: `
-    <div>
-      <app-data-table
-        [columns]="columns"
-        [data]="runners ?? []"
-        [loading]="loading"
-        idField="id"
-        emptyMessage="No runners found"
-        (rowClick)="runnerSelect.emit($any($event))"
-        (sortChange)="sortChange.emit($event)"
-      ></app-data-table>
-
-      <app-pagination
-        *ngIf="total > 0"
-        [total]="total"
-        [page]="page"
-        [pageSize]="pageSize"
-        (pageChange)="pageChange.emit($event)"
-      ></app-pagination>
-    </div>
-  `,
+  templateUrl: './runner-table.component.html',
 })
 export class RunnerTableComponent {
   @Input() runners: Runner[] | null = null;

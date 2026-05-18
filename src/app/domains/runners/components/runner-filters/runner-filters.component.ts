@@ -16,14 +16,7 @@ import { RunnerFilter } from '../../models/runner.model';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FilterBarComponent],
-  template: `
-    <app-filter-bar
-      [filters]="filterDefinitions"
-      [activeFilters]="activeFilters"
-      (filterChange)="onFilterChange($event)"
-      (filterClear)="onClearAll()"
-    ></app-filter-bar>
-  `,
+  templateUrl: './runner-filters.component.html',
 })
 export class RunnerFiltersComponent implements OnChanges {
   @Input() teams: string[] = [];

@@ -20,54 +20,7 @@ import { Insight } from '../../../insights/models/insight.model';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIf, DrawerComponent, RunnerSummaryComponent, ButtonComponent, ReactiveFormsModule],
-  template: `
-    <app-drawer
-      [title]="runner?.name ?? 'Runner details'"
-      [open]="open"
-      (closed)="closed.emit()"
-    >
-      <div class="space-y-4">
-        <app-runner-summary
-          [runner]="runner"
-          [insights]="insights"
-          [loading]="insightsLoading"
-        ></app-runner-summary>
-
-        <div *ngIf="runner" class="border-t border-gray-100 pt-4 space-y-3">
-          <!-- Pause / Unpause -->
-          <div>
-            <app-button
-              *ngIf="runner.status !== 'paused'"
-              variant="secondary"
-              (clicked)="pause.emit(runner.id)"
-            >
-              Pause Runner
-            </app-button>
-            <app-button
-              *ngIf="runner.status === 'paused'"
-              variant="primary"
-              (clicked)="unpause.emit(runner.id)"
-            >
-              Unpause Runner
-            </app-button>
-          </div>
-
-          <!-- Tags edit -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Tags (comma-separated)</label>
-            <textarea
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-              rows="2"
-              [formControl]="tagsControl"
-            ></textarea>
-            <div class="mt-2">
-              <app-button variant="primary" (clicked)="onSaveTags()">Save Tags</app-button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </app-drawer>
-  `,
+  templateUrl: './runner-drawer.component.html',
 })
 export class RunnerDrawerComponent implements OnChanges {
   @Input() runner: Runner | null = null;

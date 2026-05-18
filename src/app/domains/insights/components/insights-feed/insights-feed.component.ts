@@ -16,29 +16,7 @@ import { EmptyStateComponent } from '../../../../shared/ui/states/empty-state.co
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgFor, NgIf, InsightCardComponent, PageSpinnerComponent, EmptyStateComponent],
-  template: `
-    <div>
-      <app-page-spinner *ngIf="loading"></app-page-spinner>
-
-      <app-empty-state
-        *ngIf="!loading && (!insights || insights.length === 0)"
-        message="No insights at this time"
-        icon="💡"
-      ></app-empty-state>
-
-      <div
-        *ngIf="!loading && insights && insights.length > 0"
-        class="flex flex-col gap-3"
-      >
-        <app-insight-card
-          *ngFor="let insight of insights; trackBy: trackById"
-          [insight]="insight"
-          (dismissed)="dismissed.emit($event)"
-          (actionTaken)="actionTaken.emit($event)"
-        ></app-insight-card>
-      </div>
-    </div>
-  `,
+  templateUrl: './insights-feed.component.html',
 })
 export class InsightsFeedComponent {
   @Input() insights: Insight[] | null = null;

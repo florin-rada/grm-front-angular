@@ -1,0 +1,6 @@
+<app-filter-bar
+  [filters]="filterDefinitions"
+  [activeFilters]="activeFilters"
+  (filterChange)="onFilterChange($event)"
+  (filterClear)="onClearAll()"
+></app-filter-bar>

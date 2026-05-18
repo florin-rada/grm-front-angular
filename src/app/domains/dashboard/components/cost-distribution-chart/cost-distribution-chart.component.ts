@@ -7,15 +7,7 @@ import { ChartDataPoint } from '../../../../shared/models/chart.model';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PieChartComponent],
-  template: `
-    <div class="bg-white border rounded-xl p-4">
-      <h3 class="text-sm font-semibold text-gray-700 mb-3">Cost by Team</h3>
-      <app-pie-chart
-        [data]="data"
-        [loading]="loading"
-      ></app-pie-chart>
-    </div>
-  `,
+  templateUrl: './cost-distribution-chart.component.html',
 })
 export class CostDistributionChartComponent {
   @Input() data: ChartDataPoint[] | null = null;
