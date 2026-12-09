@@ -4,7 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { SessionStore } from '../../../core/services/session.store';
 import { APP_CONFIG } from '../../../core/tokens/app-config.token';
- import { CostModelsService } from './cost-models.service';
+import { CostModelsService } from './cost-models.service';
 
 describe('CostModelsService', () => {
   let service: CostModelsService;

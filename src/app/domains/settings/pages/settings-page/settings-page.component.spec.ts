@@ -296,7 +296,17 @@ describe('SettingsPageComponent', () => {
     it('is read-only without admin rights', () => {
       const t = setup({ tab: 'ownership', runners: [runner], canAdminRunner: false });
       expect(t.el().querySelector('select[aria-label^="Sync user"]')).toBeNull();
-      expect(t.text()).toContain('alice');
+      expect(t.text()).toContain('User #7');
+    });
+
+    it('loads no member lists for a read-only viewer', () => {
+      const t = setup({ tab: 'ownership', runners: [runner, { ...runner, id: 6 }], canAdminRunner: false });
+      expect(t.ownership.syncCandidates).not.toHaveBeenCalled();
+    });
+
+    it('loads member lists only for runners the user can administer', () => {
+      const t = setup({ tab: 'ownership', runners: [runner, { ...runner, id: 6 }], canAdminRunner: true });
+      expect(t.ownership.syncCandidates).toHaveBeenCalledTimes(2);
     });
   });
 });

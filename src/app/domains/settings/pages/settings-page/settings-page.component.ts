@@ -380,7 +380,8 @@ export class SettingsPageComponent {
   private loadCandidates(runners: RunnerView[]): void {
     this.candidates.set({});
     for (const r of runners) {
-      if (r.id === undefined) continue;
+      // Read-only viewers never see the select, so they never need the member lists.
+      if (r.id === undefined || !this.canEditRunner(r)) continue;
       const id = r.id;
       this.ownershipService
         .syncCandidates(r)

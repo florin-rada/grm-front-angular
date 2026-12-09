@@ -46,6 +46,13 @@ describe('OwnershipService', () => {
     expect((result as { user_id: number }[]).map((m) => m.user_id)).toEqual([7, 8, 9]);
   });
 
+  it('requests the members of a shared team once for several runners', () => {
+    teams.listMembers.mockReturnValue(of({ items: [{ user_id: 7 }], page: 1, per_page: 100, total: 1 }));
+    service.syncCandidates({ id: 5, teams: [{ id: 1 }] } as RunnerView).subscribe();
+    service.syncCandidates({ id: 6, teams: [{ id: 1 }] } as RunnerView).subscribe();
+    expect(teams.listMembers).toHaveBeenCalledTimes(1);
+  });
+
   it('syncCandidates is empty for a runner without teams', () => {
     let result: unknown;
     service.syncCandidates({ id: 5, teams: [] } as RunnerView).subscribe((m) => (result = m));

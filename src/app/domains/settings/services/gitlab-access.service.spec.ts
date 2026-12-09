@@ -4,7 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { SessionStore } from '../../../core/services/session.store';
 import { APP_CONFIG } from '../../../core/tokens/app-config.token';
- import { GitlabAccessService } from './gitlab-access.service';
+import { GitlabAccessService } from './gitlab-access.service';
 
 describe('GitlabAccessService', () => {
   let service: GitlabAccessService;

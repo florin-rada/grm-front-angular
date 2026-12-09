@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { GitlabStatus } from '../../../../core/api/api.types';
 import { ButtonComponent } from '../../../../shared/ui/buttons/button.component';
@@ -48,7 +48,7 @@ export const DEFAULT_GITLAB_URL = 'https://gitlab.com';
         />
         @if (error) {
           <p role="alert" class="mt-1 text-xs text-red-600">{{ error }}</p>
-        } @else if (missing) {
+        } @else if (missing()) {
           <p class="mt-1 text-xs text-red-600">Required.</p>
         }
         <p class="mt-1 text-xs text-gray-500">Editing runners needs a token with the api scope.</p>
@@ -64,7 +64,7 @@ export class GitlabAccessFormComponent {
   @Output() submitted = new EventEmitter<PatForm>();
   @Output() removeRequested = new EventEmitter<void>();
 
-  missing = false;
+  readonly missing = signal(false);
 
   readonly form = new FormGroup({
     instance_url: new FormControl(DEFAULT_GITLAB_URL, { nonNullable: true, validators: [Validators.required] }),
@@ -74,8 +74,8 @@ export class GitlabAccessFormComponent {
   /** The token is handed over once and the control is emptied straight away: it is never kept or shown. */
   submit(): void {
     const { instance_url, token } = this.form.getRawValue();
-    this.missing = token.trim() === '' || instance_url.trim() === '';
-    if (this.missing) return;
+    this.missing.set(token.trim() === '' || instance_url.trim() === '');
+    if (this.missing()) return;
     this.form.controls.token.reset('');
     this.submitted.emit({ instance_url: instance_url.trim(), token });
   }
