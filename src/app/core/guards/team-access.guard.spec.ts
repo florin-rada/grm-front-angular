@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, convertToParamMap, provideRouter } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { describe, it, expect } from 'vitest';
 import { TeamMembershipService } from '../services/team-membership.service';
 import { teamAccessGuard } from './team-access.guard';
 
-function run(id: string): unknown {
+function run(id: string, fail = false): unknown {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: TeamMembershipService, useValue: { load: () => of([{ team: { id: 2 }, role: 'member' }, { role: 'admin' }]) } },
+      { provide: TeamMembershipService, useValue: { load: () => (fail ? throwError(() => ({ status: 500 })) : of([{ team: { id: 2 }, role: 'member' }, { role: 'admin' }])) } },
     ],
   });
   let out: unknown;
@@ -27,6 +27,9 @@ describe('teamAccessGuard', () => {
   });
   it('redirects a non-member to /teams', () => {
     expect(run('7')).toBe('/teams');
+  });
+  it('redirects to /teams when loading memberships fails', () => {
+    expect(run('2', true)).toBe('/teams');
   });
   it('redirects on a non-numeric id', () => {
     expect(run('abc')).toBe('/teams');
