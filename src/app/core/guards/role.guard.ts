@@ -1,13 +1,14 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { SessionStore } from '../services/session.store';
 
+// TEMPORARY (Task 5 rewrites this): admin-only check based on the session user.
 export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
-  const authService = inject(AuthService);
+  const session = inject(SessionStore);
   const router = inject(Router);
   const requiredRole = route.data['role'] as string | undefined;
 
-  if (!requiredRole || authService.hasRole(requiredRole)) {
+  if (!requiredRole || session.user()?.is_admin === true) {
     return true;
   }
 

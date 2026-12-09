@@ -25,8 +25,7 @@ class StubNotificationToastComponent {}
 
 function buildMockAuthService(isAuthenticated: boolean) {
   return {
-    isAuthenticated: vi.fn().mockReturnValue(isAuthenticated),
-    currentUser$: of(null),
+    ensureSession: vi.fn().mockReturnValue(of(isAuthenticated)),
     logout: vi.fn(),
   };
 }

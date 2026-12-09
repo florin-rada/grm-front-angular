@@ -1,0 +1,95 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { AuthService } from './auth.service';
+import { SessionStore } from './session.store';
+import { APP_CONFIG } from '../tokens/app-config.token';
+
+const ME = {
+  data: { user: { id: 1, email: 'a@b.c', is_admin: false }, gitlab: { has_oauth: true, has_pat: false } },
+};
+
+describe('AuthService', () => {
+  let auth: AuthService;
+  let store: SessionStore;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_CONFIG, useValue: { apiBaseUrl: '/api/v1' } },
+      ],
+    });
+    auth = TestBed.inject(AuthService);
+    store = TestBed.inject(SessionStore);
+    http = TestBed.inject(HttpTestingController);
+  });
+  afterEach(() => http.verify());
+
+  it('refreshSession success stores the user', () => {
+    let out: boolean | undefined;
+    auth.refreshSession().subscribe((v) => (out = v));
+    http.expectOne('/api/v1/me').flush(ME);
+    expect(out).toBe(true);
+    expect(store.user()?.id).toBe(1);
+  });
+
+  it('refreshSession 401 emits false and marks checked', () => {
+    let out: boolean | undefined;
+    auth.refreshSession().subscribe((v) => (out = v));
+    http.expectOne('/api/v1/me').flush({ error: { code: 'unauthorized', message: 'no' } }, { status: 401, statusText: 'Unauthorized' });
+    expect(out).toBe(false);
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.checked()).toBe(true);
+  });
+
+  it('ensureSession twice issues one GET /me', () => {
+    auth.ensureSession().subscribe();
+    http.expectOne('/api/v1/me').flush(ME);
+    let out: boolean | undefined;
+    auth.ensureSession().subscribe((v) => (out = v));
+    expect(out).toBe(true);
+  });
+
+  it('ensureSession after a 401 does not call again', () => {
+    auth.ensureSession().subscribe();
+    http.expectOne('/api/v1/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    let out: boolean | undefined;
+    auth.ensureSession().subscribe((v) => (out = v));
+    expect(out).toBe(false);
+  });
+
+  it('logout clears the store even on error', () => {
+    store.set(ME.data);
+    auth.logout().subscribe({ error: () => undefined });
+    http.expectOne({ method: 'POST', url: '/api/v1/auth/logout' }).flush({}, { status: 500, statusText: 'Err' });
+    expect(store.isAuthenticated()).toBe(false);
+  });
+
+  it('loginWithKeycloak posts then refreshes the session', () => {
+    let done = false;
+    auth.loginWithKeycloak({ username: 'u', password: 'p' }).subscribe(() => (done = true));
+    const req = http.expectOne({ method: 'POST', url: '/api/v1/auth/keycloak/login' });
+    expect(req.request.body).toEqual({ username: 'u', password: 'p' });
+    req.flush({ data: ME.data.user });
+    http.expectOne('/api/v1/me').flush(ME);
+    expect(done).toBe(true);
+    expect(store.user()?.id).toBe(1);
+  });
+
+  it('consumeReturnUrl rejects protocol-relative URLs', () => {
+    sessionStorage.setItem('grm.returnUrl', '//evil.com');
+    expect(auth.consumeReturnUrl()).toBe('/dashboard');
+  });
+
+  it('consumeReturnUrl returns and removes a stored path', () => {
+    sessionStorage.setItem('grm.returnUrl', '/costs?x=1');
+    expect(auth.consumeReturnUrl()).toBe('/costs?x=1');
+    expect(sessionStorage.getItem('grm.returnUrl')).toBeNull();
+    expect(auth.consumeReturnUrl()).toBe('/dashboard');
+  });
+});

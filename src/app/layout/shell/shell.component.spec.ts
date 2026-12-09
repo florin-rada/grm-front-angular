@@ -31,9 +31,8 @@ describe('ShellComponent', () => {
 
   beforeEach(() => {
     const mockAuthService = {
-      isAuthenticated: vi.fn().mockReturnValue(true),
-      currentUser$: of(null),
-      logout: vi.fn(),
+      ensureSession: vi.fn().mockReturnValue(of(true)),
+      logout: vi.fn().mockReturnValue(of(void 0)),
     };
 
     TestBed.configureTestingModule({
