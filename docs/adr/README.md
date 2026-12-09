@@ -34,3 +34,4 @@ An ADR captures one decision, its context, the alternatives considered and its c
 | [0015](0015-settings-map-to-api-governance.md) | Map the Settings tabs to the API's governance resources | Accepted | 2026-12-09 |
 | [0016](0016-team-membership-cache-per-session-user.md) | Cache team membership per session user and load it with the session | Accepted | 2026-12-09 |
 | [0017](0017-component-injection-policy.md) | Component dependency injection policy | Accepted | 2026-12-09 |
+| [0018](0018-rolling-report-windows-and-session-scoped-ui-state.md) | Resolve rolling report windows at query time and scope UI state to the session user | Accepted | 2026-12-09 |

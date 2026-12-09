@@ -7,6 +7,9 @@
     @for (k of kpis; track k.label) {
       <div [class]="toneClass(k)">
         <app-kpi-card [title]="k.label" [value]="k.value"></app-kpi-card>
+        @if (toneLabel(k); as label) {
+          <span class="sr-only">{{ label }}</span>
+        }
       </div>
     }
   }
