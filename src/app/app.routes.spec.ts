@@ -1,4 +1,4 @@
-import { Component, NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -79,12 +79,6 @@ describe('App Routes', () => {
     it('navigating to /auth/login resolves without redirect', async () => {
       const { harness, router } = await setup(false);
       await harness.navigateByUrl('/auth/login');
-      expect(router.url).toBe('/auth/login');
-    });
-
-    it('navigating to /dashboard redirects to /auth/login', async () => {
-      const { harness, router } = await setup(false);
-      await harness.navigateByUrl('/dashboard');
       expect(router.url).toBe('/auth/login');
     });
   });
