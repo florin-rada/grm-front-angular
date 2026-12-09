@@ -6,7 +6,11 @@ import { Delta } from '../models/chart.model';
 @Injectable({ providedIn: 'root' })
 export class CostCalculationService {
   toCents(m: Money): number {
-    return Math.round(parseFloat(m.amount) * 100);
+    const match = /^\s*(-?)(\d*)(?:\.(\d*))?\s*$/.exec(m.amount);
+    if (!match) return NaN;
+    const [, sign, whole, frac = ''] = match;
+    const cents = Number(whole || '0') * 100 + Number((frac + '00').slice(0, 2));
+    return sign ? -cents : cents;
   }
 
   private fromCents(currency: string, cents: number): Money {

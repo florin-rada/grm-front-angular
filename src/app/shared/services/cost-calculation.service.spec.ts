@@ -35,6 +35,13 @@ describe('CostCalculationService', () => {
     expect(service.amountFor([], 'EUR')).toBe(0);
   });
 
+  it('toCents parses strings without floats', () => {
+    expect(service.toCents({ currency: 'EUR', amount: '-12.05' })).toBe(-1205);
+    expect(service.toCents({ currency: 'EUR', amount: '1234567890.99' })).toBe(123456789099);
+    expect(service.toCents({ currency: 'EUR', amount: '3' })).toBe(300);
+    expect(service.toCents({ currency: 'EUR', amount: '3.5' })).toBe(350);
+  });
+
   it('currencies is the sorted union', () => {
     expect(
       service.currencies([{ currency: 'USD', amount: '1.00' }], [{ currency: 'EUR', amount: '1.00' }]),

@@ -64,7 +64,7 @@ export interface TableColumn<T = unknown> {
             [class.cursor-pointer]="rowClickable"
             [attr.tabindex]="rowClickable ? 0 : null"
             (click)="onRow(row)"
-            (keydown.enter)="onRow(row)"
+            (keydown.enter)="onRowKey($event, row)"
           >
             <td *ngFor="let col of columns; trackBy: trackColumn" class="px-4 py-3 text-gray-700">
               <ng-container *ngIf="templateFor(col.field) as tpl; else plain">
@@ -104,6 +104,11 @@ export class DataTableComponent {
   cellText(row: unknown, col: TableColumn<any>): unknown { // eslint-disable-line @typescript-eslint/no-explicit-any
     if (col.cell) return col.cell(row);
     return (row as Record<string, unknown>)[col.field];
+  }
+
+  onRowKey(event: Event, row: unknown): void {
+    if (event.target !== event.currentTarget) return;
+    this.onRow(row);
   }
 
   onRow(row: unknown): void {

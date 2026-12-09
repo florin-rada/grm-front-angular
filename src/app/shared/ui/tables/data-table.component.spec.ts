@@ -21,7 +21,7 @@ interface Row {
       caption="Runners"
       (rowClick)="clicked = $event"
     >
-      <ng-template appTableCell="status" let-row><b class="st">{{ row.status }}!</b></ng-template>
+      <ng-template appTableCell="status" let-row><b class="st">{{ row.status }}!</b><button class="inner" type="button">go</button></ng-template>
     </app-data-table>
   `,
 })
@@ -62,6 +62,13 @@ describe('DataTableComponent', () => {
     const row = (fixture.nativeElement as HTMLElement).querySelector('tbody tr[tabindex="0"]') as HTMLElement;
     row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect((fixture.componentInstance.clicked as Row).id).toBe(1);
+  });
+
+  it('Enter on a button inside a cell does not emit rowClick', () => {
+    const fixture = setup();
+    const btn = (fixture.nativeElement as HTMLElement).querySelector('button.inner') as HTMLElement;
+    btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(fixture.componentInstance.clicked).toBeNull();
   });
 
   it('rowClickable=false removes tabindex', () => {
