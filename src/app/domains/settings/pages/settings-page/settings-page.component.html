@@ -1,63 +1,131 @@
 <app-page-container pageTitle="Settings">
-  <!-- Tab navigation -->
-  <div class="flex border-b border-gray-200 mb-6 gap-0">
-    <button
-      *ngFor="let tab of tabs; trackBy: trackByTab"
-      class="px-5 py-2.5 text-sm font-medium transition-colors focus:outline-none"
-      [ngClass]="activeTab === tab.key
-        ? 'border-b-2 border-blue-600 text-blue-600'
-        : 'text-gray-600 hover:text-gray-900'"
-      (click)="setTab(tab.key)"
-    >
-      {{ tab.label }}
-    </button>
+  <div class="mb-6">
+    <app-tabs [tabs]="tabItems" [active]="tab()" (activeChange)="onTab($event)"></app-tabs>
   </div>
 
-  <!-- Cost Config tab -->
-  <ng-container *ngIf="activeTab === 'config'">
-    <app-page-spinner *ngIf="configsData.state === 'loading'"></app-page-spinner>
-    <app-error-state
-      *ngIf="configsData.state === 'error'"
-      [message]="configsData.error ?? 'Failed to load configurations'"
-      (retry)="loadConfigs()"
-    ></app-error-state>
-    <app-cost-config-table
-      *ngIf="configsData.state !== 'error'"
-      [configs]="configsData.data"
-      [loading]="configsData.state === 'loading'"
-      (configUpdated)="onConfigUpdated($event)"
-    ></app-cost-config-table>
-  </ng-container>
+  @switch (tab()) {
+    @case ('cost-models') {
+      <div class="flex justify-end mb-4">
+        @if (canCreateCostModel()) {
+          <app-button (click)="openCostCreate()">New cost model</app-button>
+        }
+      </div>
+      <p class="mb-3 text-sm text-gray-600">
+        Rates are per minute of job duration. Precedence: per runner, then per tag, then per team, then global.
+      </p>
+      @if (costModels().state === 'error') {
+        <app-error-state [message]="costModels().error ?? 'Failed to load cost models'" (retry)="reloadCostModels()"></app-error-state>
+      } @else {
+        <app-cost-models-table
+          [models]="costModels().data?.items ?? []"
+          [loading]="isLoading(costModels().state)"
+          [teamNames]="teamNames()"
+          [runnerNames]="runnerNames()"
+          [canManage]="canManageCostModel"
+          (edit)="openCostEdit($event)"
+          (remove)="askDelete('cost-model', $event.id)"
+        ></app-cost-models-table>
+        @if (costModels().data; as p) {
+          <app-pagination
+            [total]="p.total"
+            [page]="costPaging().page"
+            [pageSize]="costPaging().per_page"
+            (pageChange)="onCostPage($event)"
+            (pageSizeChange)="onCostPageSize($event)"
+          ></app-pagination>
+        }
+      }
 
-  <!-- Thresholds tab -->
-  <ng-container *ngIf="activeTab === 'thresholds'">
-    <app-page-spinner *ngIf="thresholdsData.state === 'loading'"></app-page-spinner>
-    <app-error-state
-      *ngIf="thresholdsData.state === 'error'"
-      [message]="thresholdsData.error ?? 'Failed to load thresholds'"
-      (retry)="loadThresholds()"
-    ></app-error-state>
-    <app-thresholds-form
-      *ngIf="thresholdsData.state !== 'error'"
-      [thresholds]="thresholdsData.data"
-      (thresholdSaved)="onThresholdSaved($event)"
-    ></app-thresholds-form>
-  </ng-container>
+      <app-modal [title]="costDialog() === 'create' ? 'New cost model' : 'Edit cost model'" [open]="costDialog() !== null" (closed)="closeCostDialog()">
+        @if (costDialog(); as d) {
+          <app-cost-model-form
+            [types]="costTypes()"
+            [teams]="adminTeamOptions()"
+            [runners]="formRunners()"
+            [editing]="d === 'create' ? null : d"
+            [scopeLabel]="d === 'create' ? '' : scopeOf(d)"
+            [busy]="costSaving()"
+            [error]="costError()"
+            (teamChange)="onCostTeam($event)"
+            (submitted)="saveCostModel($event)"
+            (cancelled)="closeCostDialog()"
+          ></app-cost-model-form>
+        }
+      </app-modal>
+    }
 
-  <!-- Ownership tab -->
-  <ng-container *ngIf="activeTab === 'ownership'">
-    <app-page-spinner *ngIf="rulesData.state === 'loading'"></app-page-spinner>
-    <app-error-state
-      *ngIf="rulesData.state === 'error'"
-      [message]="rulesData.error ?? 'Failed to load ownership rules'"
-      (retry)="loadRules()"
-    ></app-error-state>
-    <app-ownership-settings
-      *ngIf="rulesData.state !== 'error'"
-      [rules]="rulesData.data"
-      (ruleUpdated)="onRuleUpdated($event)"
-      (ruleDeleted)="onRuleDeleted($event)"
-      (ruleAdded)="onRuleAdded($event)"
-    ></app-ownership-settings>
-  </ng-container>
+    @case ('alert-rules') {
+      <div class="mb-6 rounded-lg border border-gray-200 bg-white p-4">
+        <app-alert-rule-form
+          [teams]="allTeamOptions()"
+          [busy]="alertSaving()"
+          [error]="alertError()"
+          (submitted)="createAlertRule($event)"
+        ></app-alert-rule-form>
+      </div>
+      @if (alertRules().state === 'error') {
+        <app-error-state [message]="alertRules().error ?? 'Failed to load alert rules'" (retry)="reloadAlertRules()"></app-error-state>
+      } @else {
+        <app-alert-rules-table
+          [rules]="alertRules().data?.items ?? []"
+          [loading]="isLoading(alertRules().state)"
+          [teamNames]="teamNames()"
+          (toggled)="toggleAlertRule($event)"
+          (remove)="askDelete('alert-rule', $event.id)"
+        ></app-alert-rules-table>
+        @if (alertRules().data; as p) {
+          <app-pagination
+            [total]="p.total"
+            [page]="alertPaging().page"
+            [pageSize]="alertPaging().per_page"
+            (pageChange)="onAlertPage($event)"
+            (pageSizeChange)="onAlertPageSize($event)"
+          ></app-pagination>
+        }
+      }
+    }
+
+    @case ('gitlab') {
+      <app-gitlab-access-form
+        [status]="gitlabStatus()"
+        [busy]="patBusy()"
+        [error]="patError()"
+        (submitted)="savePat($event)"
+        (removeRequested)="askDelete('pat', null)"
+      ></app-gitlab-access-form>
+    }
+
+    @case ('ownership') {
+      @if (ownershipData().state === 'error') {
+        <app-error-state [message]="ownershipData().error ?? 'Failed to load runners'" (retry)="reloadOwnership()"></app-error-state>
+      } @else {
+        <app-ownership-settings
+          [runners]="ownershipData().data?.items ?? []"
+          [loading]="isLoading(ownershipData().state)"
+          [candidates]="candidates()"
+          [canEdit]="canEditRunner"
+          (syncUserChange)="changeSyncUser($event)"
+        ></app-ownership-settings>
+        @if (ownershipData().data; as p) {
+          <app-pagination
+            [total]="p.total"
+            [page]="ownershipPaging().page"
+            [pageSize]="ownershipPaging().per_page"
+            (pageChange)="onOwnershipPage($event)"
+            (pageSizeChange)="onOwnershipPageSize($event)"
+          ></app-pagination>
+        }
+      }
+    }
+  }
+
+  <app-confirm-dialog
+    [open]="pendingDelete() !== null"
+    [title]="deleteTitle()"
+    [message]="deleteMessage()"
+    [confirmLabel]="deleteLabel()"
+    [busy]="deleting()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  ></app-confirm-dialog>
 </app-page-container>

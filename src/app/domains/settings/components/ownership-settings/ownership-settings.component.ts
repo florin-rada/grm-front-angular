@@ -1,62 +1,111 @@
-import { NgFor, NgIf } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-} from '@angular/core';
-import {
-  FormControl,
-  FormGroup,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { ButtonComponent } from '../../../../shared/ui/buttons/button.component';
-import { OwnershipRule } from '../../models/settings.model';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Member, RunnerTeamRef, RunnerView } from '../../../../core/api/api.types';
+import { DataTableComponent, TableColumn } from '../../../../shared/ui/tables/data-table.component';
+import { TableCellDirective } from '../../../../shared/ui/tables/table-cell.directive';
+import { RunnerStateService } from '../../../runners/services/runner-state.service';
 
-interface AddRuleForm {
-  pattern: FormControl<string>;
-  team: FormControl<string>;
-  project: FormControl<string>;
+export interface SyncUserChange {
+  runnerId: number;
+  userId: number;
 }
 
 @Component({
   selector: 'app-ownership-settings',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, NgIf, ReactiveFormsModule, ButtonComponent],
-  templateUrl: './ownership-settings.component.html',
+  imports: [DataTableComponent, TableCellDirective],
+  template: `
+    <p class="mb-3 text-sm text-gray-600">
+      The sync user is the team member whose GitLab access is used to sync a runner's jobs.
+    </p>
+    <app-data-table
+      caption="Runner ownership"
+      idField="id"
+      emptyMessage="No runners yet."
+      [columns]="columns"
+      [data]="runners"
+      [loading]="loading"
+      [rowClickable]="false"
+    >
+      <ng-template appTableCell="name" let-row>{{ name(row) }}</ng-template>
+      <ng-template appTableCell="teams" let-row>
+        @for (t of teamsOf(row); track t.id) {
+          <span class="mr-2 inline-flex items-center gap-1">
+            {{ t.name }}
+            <span class="px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600">{{
+              t.is_shared ? 'shared' : 'exclusive'
+            }}</span>
+          </span>
+        }
+      </ng-template>
+      <ng-template appTableCell="sync_user" let-row>
+        @if (canEdit(row)) {
+          <select
+            class="border border-gray-300 rounded px-2 py-1 text-sm"
+            [attr.aria-label]="'Sync user for ' + name(row)"
+            (click)="$event.stopPropagation()"
+            (change)="onChange(row, $any($event.target).value)"
+          >
+            @if (row.sync_user_id == null) {
+              <option value="" selected>Not set</option>
+            }
+            @if (row.sync_user_id != null && !hasCandidate(row)) {
+              <option [value]="row.sync_user_id" selected>User #{{ row.sync_user_id }}</option>
+            }
+            @for (m of candidatesOf(row); track m.user_id) {
+              <option [value]="m.user_id" [selected]="m.user_id === row.sync_user_id">{{ memberLabel(m) }}</option>
+            }
+          </select>
+        } @else {
+          {{ syncUserText(row) }}
+        }
+      </ng-template>
+    </app-data-table>
+  `,
 })
 export class OwnershipSettingsComponent {
-  @Input() rules: OwnershipRule[] | null = null;
-  @Output() ruleUpdated = new EventEmitter<OwnershipRule>();
-  @Output() ruleDeleted = new EventEmitter<string>();
-  @Output() ruleAdded = new EventEmitter<Omit<OwnershipRule, 'id'>>();
+  private readonly state = inject(RunnerStateService);
 
-  addForm: FormGroup<AddRuleForm>;
+  @Input() runners: RunnerView[] = [];
+  @Input() loading = false;
+  /** Sync candidates by runner id. */
+  @Input() candidates: Record<number, Member[]> = {};
+  @Input() canEdit: (r: RunnerView) => boolean = () => false;
+  @Output() syncUserChange = new EventEmitter<SyncUserChange>();
 
-  constructor(private readonly fb: NonNullableFormBuilder) {
-    this.addForm = this.fb.group<AddRuleForm>({
-      pattern: this.fb.control('', [Validators.required]),
-      team: this.fb.control('', [Validators.required]),
-      project: this.fb.control(''),
-    });
+  readonly columns: TableColumn<RunnerView>[] = [
+    { field: 'name', header: 'Runner' },
+    { field: 'teams', header: 'Teams' },
+    { field: 'sync_user', header: 'Sync user' },
+  ];
+
+  name(r: RunnerView): string {
+    return this.state.displayName(r);
   }
 
-  trackById = (_: number, r: OwnershipRule) => r.id;
-
-  onAdd(): void {
-    if (this.addForm.invalid) return;
-    const { pattern, team, project } = this.addForm.getRawValue();
-    this.ruleAdded.emit({ pattern, team, project: project || undefined });
-    this.addForm.reset();
+  teamsOf(r: RunnerView): RunnerTeamRef[] {
+    return r.teams ?? [];
   }
 
-  onEdit(rule: OwnershipRule): void {
-    // In a more complex scenario we'd open an inline editor;
-    // here we re-emit the rule as-is to signal intent (page can open modal)
-    this.ruleUpdated.emit(rule);
+  candidatesOf(r: RunnerView): Member[] {
+    return r.id === undefined ? [] : (this.candidates[r.id] ?? []);
+  }
+
+  hasCandidate(r: RunnerView): boolean {
+    return this.candidatesOf(r).some((c) => c.user_id === r.sync_user_id);
+  }
+
+  memberLabel(m: Member): string {
+    return m.full_name || m.username || m.email || `User #${m.user_id}`;
+  }
+
+  syncUserText(r: RunnerView): string {
+    if (r.sync_user_id == null) return 'Not set';
+    const m = this.candidatesOf(r).find((c) => c.user_id === r.sync_user_id);
+    return m ? this.memberLabel(m) : `User #${r.sync_user_id}`;
+  }
+
+  onChange(r: RunnerView, raw: string): void {
+    if (r.id !== undefined && raw !== '') this.syncUserChange.emit({ runnerId: r.id, userId: Number(raw) });
   }
 }

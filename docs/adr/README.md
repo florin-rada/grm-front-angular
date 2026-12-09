@@ -31,3 +31,4 @@ An ADR captures one decision, its context, the alternatives considered and its c
 | [0012](0012-money-handling-multi-currency.md) | Keep money per currency with integer-cent arithmetic | Accepted | 2026-12-09 |
 | [0013](0013-server-side-exports.md) | Export data through server endpoints fetched as Blob | Accepted | 2026-12-09 |
 | [0014](0014-repurpose-report-charts.md) | Repurpose the report charts to what the API provides | Accepted | 2026-12-09 |
+| [0015](0015-settings-map-to-api-governance.md) | Map the Settings tabs to the API's governance resources | Accepted | 2026-12-09 |
