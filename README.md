@@ -48,7 +48,7 @@ Rules to keep in mind:
 
 - **Barrel rule.** A domain exposes its public surface through its `index.ts`. Other domains import from the barrel, never from deep paths inside a domain.
 - **Services own logic and HTTP.** Components never inject `HttpClient`; only services call `ApiClientService`, which unwraps the API envelopes and maps failures to `ApiError`.
-- **Signals in a zoneless app.** Anything rendered must live in a signal (or arrive via an `@Input`/`async` boundary), because nothing triggers change detection implicitly. A guard spec fails the build when a page keeps render state in a plain field.
+- **Signals in a zoneless app.** Anything rendered must live in a signal (or arrive via an `@Input`/`async` boundary), because nothing triggers change detection implicitly. A guard spec fails the test run when a page keeps render state in a plain field.
 - **Server is authoritative.** Aggregation, insights, exports and authorisation come from the API; the UI hides what the user cannot do but still handles 403s.
 
 Decisions are recorded as ADRs: see [docs/adr/README.md](docs/adr/README.md) for the index and the rules for adding or superseding one.
