@@ -52,8 +52,6 @@ export class ReportsFiltersComponent {
     }
   }
 
-  trackByValue = (_: number, o: { value: string | number }) => o.value;
-  trackByStatus = (_: number, s: string) => s;
 
   onScopeKind(value: string): void {
     this.scopeKindChange.emit(value as ReportScopeKind);

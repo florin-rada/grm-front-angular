@@ -6,23 +6,29 @@
   <!-- Logo -->
   <div class="flex items-center gap-3 px-4 py-4 border-b border-gray-700">
     <span class="text-xl">🏃</span>
-    <span *ngIf="!collapsed()" class="font-semibold text-sm truncate">GRM Platform</span>
+    @if (!collapsed()) {
+      <span class="font-semibold text-sm truncate">GRM Platform</span>
+    }
   </div>
 
   <!-- Nav items -->
   <ul class="flex-1 py-3 space-y-1 px-2">
-    <li *ngFor="let item of navItems; trackBy: trackByRoute">
-      <a
-        [routerLink]="item.route"
-        routerLinkActive="bg-gray-700 text-white"
-        ariaCurrentWhenActive="page"
-        class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white transition-colors text-sm"
-        [attr.title]="collapsed() ? item.label : null"
-      >
-        <span class="text-base flex-shrink-0" aria-hidden="true">{{ item.icon }}</span>
-        <span *ngIf="!collapsed()" class="truncate">{{ item.label }}</span>
-      </a>
-    </li>
+    @for (item of navItems; track item.route) {
+      <li>
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="bg-gray-700 text-white"
+          ariaCurrentWhenActive="page"
+          class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white transition-colors text-sm"
+          [attr.title]="collapsed() ? item.label : null"
+        >
+          <span class="text-base flex-shrink-0" aria-hidden="true">{{ item.icon }}</span>
+          @if (!collapsed()) {
+            <span class="truncate">{{ item.label }}</span>
+          }
+        </a>
+      </li>
+    }
   </ul>
 
   <!-- Collapse toggle -->

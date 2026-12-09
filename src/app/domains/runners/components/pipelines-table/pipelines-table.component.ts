@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Page, Pipeline } from '../../../../core/api/api.types';
@@ -14,7 +13,6 @@ import { PipelineSearch } from '../../models/runner.model';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgIf,
     FormsModule,
     DataTableComponent,
     TableCellDirective,

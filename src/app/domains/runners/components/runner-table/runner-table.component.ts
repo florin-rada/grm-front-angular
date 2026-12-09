@@ -1,5 +1,11 @@
-import { NgIf } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  inject,
+} from '@angular/core';
 import { RunnerView } from '../../../../core/api/api.types';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { StatusBadgeComponent } from '../../../../shared/ui/badges/status-badge.component';
@@ -12,7 +18,13 @@ import { RunnerStateService } from '../../services/runner-state.service';
   selector: 'app-runner-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, DataTableComponent, TableCellDirective, PaginationComponent, StatusBadgeComponent, RelativeTimePipe],
+  imports: [
+    DataTableComponent,
+    TableCellDirective,
+    PaginationComponent,
+    StatusBadgeComponent,
+    RelativeTimePipe,
+  ],
   templateUrl: './runner-table.component.html',
 })
 export class RunnerTableComponent {
@@ -32,7 +44,11 @@ export class RunnerTableComponent {
     { field: 'name', header: 'Runner', cell: (r) => this.state.displayName(r) },
     { field: 'status', header: 'Status' },
     { field: 'runner_type', header: 'Type', cell: (r) => r.runner_type ?? '—' },
-    { field: 'teams', header: 'Teams', cell: (r) => (r.teams ?? []).map((t) => t.name).join(', ') || '—' },
+    {
+      field: 'teams',
+      header: 'Teams',
+      cell: (r) => (r.teams ?? []).map((t) => t.name).join(', ') || '—',
+    },
     { field: 'tags', header: 'Tags', cell: (r) => (r.tags ?? []).join(', ') || '—' },
     { field: 'contacted_at', header: 'Last contact' },
     { field: 'sync_active', header: 'Sync', cell: (r) => (r.sync_active ? 'Yes' : 'No') },

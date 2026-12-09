@@ -10,33 +10,39 @@
     emptyMessage="No jobs match this filter."
   >
     <ng-template appTableCell="name" let-row>
-      <a
-        *ngIf="row.web_url; else plainName"
-        [href]="row.web_url"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-blue-600 hover:underline"
-      >
+      @if (row.web_url) {
+        <a
+          [href]="row.web_url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-blue-600 hover:underline"
+        >
+          {{ row.name || '#' + row.gitlab_job_id }}
+        </a>
+      } @else {
         {{ row.name || '#' + row.gitlab_job_id }}
-      </a>
-      <ng-template #plainName>{{ row.name || '#' + row.gitlab_job_id }}</ng-template>
+      }
     </ng-template>
     <ng-template appTableCell="status" let-row>
-      <app-status-badge *ngIf="row.status; else noStatus" [status]="row.status"></app-status-badge>
-      <ng-template #noStatus>—</ng-template>
+      @if (row.status) {
+        <app-status-badge [status]="row.status"></app-status-badge>
+      } @else {
+        —
+      }
     </ng-template>
     <ng-template appTableCell="runner" let-row>
-      <a
-        *ngIf="row.runner_id !== undefined; else noRunner"
-        [routerLink]="runnerLink(row.runner_id)"
-        class="text-blue-600 hover:underline"
-      >
-        Runner #{{ row.runner_id }}
-      </a>
-      <ng-template #noRunner>—</ng-template>
+      @if (row.runner_id !== undefined) {
+        <a [routerLink]="runnerLink(row.runner_id)" class="text-blue-600 hover:underline">
+          Runner #{{ row.runner_id }}
+        </a>
+      } @else {
+        —
+      }
     </ng-template>
     <ng-template appTableCell="duration" let-row>{{ row.duration | duration }}</ng-template>
-    <ng-template appTableCell="queued_duration" let-row>{{ row.queued_duration | duration }}</ng-template>
+    <ng-template appTableCell="queued_duration" let-row>{{
+      row.queued_duration | duration
+    }}</ng-template>
   </app-data-table>
 
   <app-pagination

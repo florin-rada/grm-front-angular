@@ -1,33 +1,21 @@
-import { NgFor, NgIf } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'app-pagination',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, NgIf],
   template: `
-    <div
-      class="flex items-center justify-between px-4 py-3 border-t border-gray-200 text-sm"
-    >
-      <span class="text-gray-600">
-        Showing {{ startItem }}–{{ endItem }} of {{ total }}
-      </span>
+    <div class="flex items-center justify-between px-4 py-3 border-t border-gray-200 text-sm">
+      <span class="text-gray-600"> Showing {{ startItem }}–{{ endItem }} of {{ total }} </span>
       <div class="flex items-center gap-2">
         <select
           class="border border-gray-300 rounded px-2 py-1 text-sm"
           aria-label="Rows per page"
           (change)="pageSizeChange.emit(+$any($event.target).value)"
         >
-          <option *ngFor="let s of pageSizes" [value]="s" [selected]="s === pageSize">
-            {{ s }} / page
-          </option>
+          @for (s of pageSizes; track s) {
+            <option [value]="s" [selected]="s === pageSize">{{ s }} / page</option>
+          }
         </select>
         <button
           class="px-2 py-1 rounded border border-gray-300 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"

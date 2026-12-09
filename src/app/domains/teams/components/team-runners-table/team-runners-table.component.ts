@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { TeamRunner } from '../../../../core/api/api.types';
 import { StatusBadgeComponent } from '../../../../shared/ui/badges/status-badge.component';
@@ -11,7 +10,7 @@ type RunnerRow = TeamRunner & { id: number };
   selector: 'app-team-runners-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, DataTableComponent, TableCellDirective, StatusBadgeComponent],
+  imports: [DataTableComponent, TableCellDirective, StatusBadgeComponent],
   template: `
     <app-data-table
       caption="Team runners"
@@ -23,28 +22,32 @@ type RunnerRow = TeamRunner & { id: number };
       [loading]="loading"
     >
       <ng-template appTableCell="status" let-row>
-        <app-status-badge *ngIf="row.runner?.status as s" [status]="s"></app-status-badge>
+        @if (row.runner?.status; as s) {
+          <app-status-badge [status]="s"></app-status-badge>
+        }
       </ng-template>
       <ng-template appTableCell="sharing" let-row>
         {{ row.is_shared ? 'Shared' : 'Exclusive' }}
       </ng-template>
       <ng-template appTableCell="actions" let-row>
-        <span *ngIf="canManage" class="flex gap-3">
-          <button
-            type="button"
-            class="text-sm text-blue-700 hover:underline"
-            (click)="$event.stopPropagation(); sharingToggled.emit(row)"
-          >
-            {{ row.is_shared ? 'Make exclusive' : 'Make shared' }}
-          </button>
-          <button
-            type="button"
-            class="text-sm text-red-600 hover:underline"
-            (click)="$event.stopPropagation(); unassigned.emit(row)"
-          >
-            Unassign
-          </button>
-        </span>
+        @if (canManage) {
+          <span class="flex gap-3">
+            <button
+              type="button"
+              class="text-sm text-blue-700 hover:underline"
+              (click)="$event.stopPropagation(); sharingToggled.emit(row)"
+            >
+              {{ row.is_shared ? 'Make exclusive' : 'Make shared' }}
+            </button>
+            <button
+              type="button"
+              class="text-sm text-red-600 hover:underline"
+              (click)="$event.stopPropagation(); unassigned.emit(row)"
+            >
+              Unassign
+            </button>
+          </span>
+        }
       </ng-template>
     </app-data-table>
   `,
@@ -61,7 +64,11 @@ export class TeamRunnersTableComponent {
   rows: RunnerRow[] = [];
 
   readonly columns: TableColumn<RunnerRow>[] = [
-    { field: 'description', header: 'Runner', cell: (r) => r.runner?.description || `Runner #${r.runner?.id}` },
+    {
+      field: 'description',
+      header: 'Runner',
+      cell: (r) => r.runner?.description || `Runner #${r.runner?.id}`,
+    },
     { field: 'status', header: 'Status' },
     { field: 'sharing', header: 'Sharing' },
     { field: 'actions', header: '', width: '14rem' },

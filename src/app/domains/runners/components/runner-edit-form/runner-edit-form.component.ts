@@ -1,5 +1,11 @@
-import { NgIf } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  inject,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RunnerUpdate, RunnerView } from '../../../../core/api/api.types';
 import { ButtonComponent } from '../../../../shared/ui/buttons/button.component';
@@ -10,7 +16,7 @@ import { RunnerStateService } from '../../services/runner-state.service';
   selector: 'app-runner-edit-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, ReactiveFormsModule, ButtonComponent],
+  imports: [ReactiveFormsModule, ButtonComponent],
   templateUrl: './runner-edit-form.component.html',
 })
 export class RunnerEditFormComponent {
@@ -35,11 +41,17 @@ export class RunnerEditFormComponent {
   @Output() save = new EventEmitter<RunnerUpdate>();
 
   readonly form = new FormGroup({
-    description: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(1000)] }),
+    description: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(1000)],
+    }),
     tags: new FormControl('', { nonNullable: true }),
     run_untagged: new FormControl(false, { nonNullable: true }),
     locked: new FormControl(false, { nonNullable: true }),
-    maximum_timeout: new FormControl<number | null>(null, [Validators.min(0), Validators.pattern(/^\d+$/)]),
+    maximum_timeout: new FormControl<number | null>(null, [
+      Validators.min(0),
+      Validators.pattern(/^\d+$/),
+    ]),
     sync_active: new FormControl(false, { nonNullable: true }),
   });
 
@@ -48,7 +60,13 @@ export class RunnerEditFormComponent {
   }
 
   get canSubmit(): boolean {
-    return !this.disabled && !this.saving && this.form.valid && this.tagsError === null && this.patch() !== null;
+    return (
+      !this.disabled &&
+      !this.saving &&
+      this.form.valid &&
+      this.tagsError === null &&
+      this.patch() !== null
+    );
   }
 
   submit(): void {
@@ -65,7 +83,10 @@ export class RunnerEditFormComponent {
       tags: this.state.parseTags(v.tags).tags,
       run_untagged: v.run_untagged,
       locked: v.locked,
-      maximum_timeout: v.maximum_timeout === null || (v.maximum_timeout as unknown) === '' ? null : Number(v.maximum_timeout),
+      maximum_timeout:
+        v.maximum_timeout === null || (v.maximum_timeout as unknown) === ''
+          ? null
+          : Number(v.maximum_timeout),
       sync_active: v.sync_active,
     };
     const patch = this.state.diff(this.original, edit);

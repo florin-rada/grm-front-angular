@@ -1,15 +1,27 @@
 <form (ngSubmit)="submit()" class="flex flex-wrap items-end gap-3 mb-4" aria-label="Job search">
   <label class="flex flex-col text-xs text-gray-600">
     Name
-    <input name="name" [(ngModel)]="name" class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900" />
+    <input
+      name="name"
+      [(ngModel)]="name"
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+    />
   </label>
   <label class="flex flex-col text-xs text-gray-600">
     Stage
-    <input name="stage" [(ngModel)]="stage" class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900" />
+    <input
+      name="stage"
+      [(ngModel)]="stage"
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+    />
   </label>
   <label class="flex flex-col text-xs text-gray-600">
     Branch
-    <input name="branch" [(ngModel)]="branch" class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900" />
+    <input
+      name="branch"
+      [(ngModel)]="branch"
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+    />
   </label>
   <label class="flex flex-col text-xs text-gray-600">
     Status
@@ -20,26 +32,51 @@
       [(ngModel)]="statuses"
       class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
     >
-      <option *ngFor="let s of allStatuses" [value]="s">{{ s }}</option>
+      @for (s of allStatuses; track s) {
+        <option [value]="s">{{ s }}</option>
+      }
     </select>
   </label>
   <label class="flex flex-col text-xs text-gray-600">
     Created from
-    <input type="date" name="from" [(ngModel)]="from" class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900" />
+    <input
+      type="date"
+      name="from"
+      [(ngModel)]="from"
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+    />
   </label>
   <label class="flex flex-col text-xs text-gray-600">
     Created to
-    <input type="date" name="to" [(ngModel)]="to" class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900" />
+    <input
+      type="date"
+      name="to"
+      [(ngModel)]="to"
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+    />
   </label>
   <label class="flex flex-col text-xs text-gray-600">
     Order
-    <select name="order" [(ngModel)]="order" class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900">
+    <select
+      name="order"
+      [(ngModel)]="order"
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+    >
       <option value="desc">Newest first</option>
       <option value="asc">Oldest first</option>
     </select>
   </label>
-  <button type="submit" class="px-3 py-1.5 text-sm rounded bg-blue-600 text-white hover:bg-blue-700">Search</button>
-  <button type="button" class="px-3 py-1.5 text-sm rounded border border-gray-300 hover:bg-gray-50" (click)="reset()">
+  <button
+    type="submit"
+    class="px-3 py-1.5 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
+  >
+    Search
+  </button>
+  <button
+    type="button"
+    class="px-3 py-1.5 text-sm rounded border border-gray-300 hover:bg-gray-50"
+    (click)="reset()"
+  >
     Clear
   </button>
 </form>

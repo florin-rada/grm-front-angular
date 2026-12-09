@@ -1,22 +1,24 @@
-import { NgClass, NgIf } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input,
-} from '@angular/core';
+import { NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-button',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, NgIf],
+  imports: [NgClass],
   template: `
     <button
       [type]="type"
       [disabled]="disabled || loading"
-      [ngClass]="[variantClass, sizeClass, 'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed']"
+      [ngClass]="[
+        variantClass,
+        sizeClass,
+        'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed',
+      ]"
     >
-      <span *ngIf="loading" class="mr-2 inline-block animate-spin">⟳</span>
+      @if (loading) {
+        <span class="mr-2 inline-block animate-spin">⟳</span>
+      }
       <ng-content></ng-content>
     </button>
   `,

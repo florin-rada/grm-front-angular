@@ -1,5 +1,11 @@
-import { NgFor, NgIf } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  inject,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../../core/api/api-error';
 import { Job, RunnerUpdate, RunnerView } from '../../../../core/api/api.types';
@@ -20,8 +26,6 @@ import { RunnerSummaryComponent } from '../runner-summary/runner-summary.compone
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgIf,
-    NgFor,
     RouterLink,
     DrawerComponent,
     ButtonComponent,

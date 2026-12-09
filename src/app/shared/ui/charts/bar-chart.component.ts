@@ -1,9 +1,4 @@
-import { NgIf } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
 import { ChartDataPoint } from '../../models/chart.model';
 import { SkeletonBlockComponent } from '../loaders/skeleton-block.component';
@@ -13,25 +8,27 @@ import { EmptyStateComponent } from '../states/empty-state.component';
   selector: 'app-bar-chart',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, NgxChartsModule, SkeletonBlockComponent, EmptyStateComponent],
+  imports: [NgxChartsModule, SkeletonBlockComponent, EmptyStateComponent],
   template: `
     <div class="w-full">
-      <app-skeleton-block *ngIf="loading" height="300px"></app-skeleton-block>
+      @if (loading) {
+        <app-skeleton-block height="300px"></app-skeleton-block>
+      }
 
-      <app-empty-state
-        *ngIf="!loading && (!data || data.length === 0)"
-        message="No data available"
-      ></app-empty-state>
+      @if (!loading && (!data || data.length === 0)) {
+        <app-empty-state message="No data available"></app-empty-state>
+      }
 
-      <ngx-charts-bar-vertical
-        *ngIf="!loading && data && data.length > 0"
-        [results]="data"
-        [xAxis]="true"
-        [yAxis]="true"
-        [xAxisLabel]="xAxisLabel"
-        [yAxisLabel]="yAxisLabel"
-        [legend]="false"
-      ></ngx-charts-bar-vertical>
+      @if (!loading && data && data.length > 0) {
+        <ngx-charts-bar-vertical
+          [results]="data"
+          [xAxis]="true"
+          [yAxis]="true"
+          [xAxisLabel]="xAxisLabel"
+          [yAxisLabel]="yAxisLabel"
+          [legend]="false"
+        ></ngx-charts-bar-vertical>
+      }
     </div>
   `,
 })

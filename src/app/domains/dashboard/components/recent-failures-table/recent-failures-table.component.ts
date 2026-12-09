@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Job } from '../../../../core/api/api.types';
@@ -11,7 +10,7 @@ import { TableCellDirective } from '../../../../shared/ui/tables/table-cell.dire
   selector: 'app-recent-failures-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, RouterLink, DataTableComponent, TableCellDirective, RelativeTimePipe],
+  imports: [RouterLink, DataTableComponent, TableCellDirective, RelativeTimePipe],
   templateUrl: './recent-failures-table.component.html',
 })
 export class RecentFailuresTableComponent {

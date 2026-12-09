@@ -45,7 +45,7 @@ describe('errorInterceptor', () => {
 
   it('401 clears session and navigates to login with returnUrl', () => {
     session.set({ user: { id: 1 }, gitlab: {} });
-    client.get('/a').subscribe({ error: () => {} });
+    client.get('/a').subscribe({ error: () => undefined });
     const f = fail(401, { error: { code: 'unauthorized', message: 'no' } });
     http.expectOne('/a').flush(f.body, f.opts);
     expect(session.isAuthenticated()).toBe(false);
@@ -55,7 +55,7 @@ describe('errorInterceptor', () => {
   });
 
   it('three parallel 401s navigate once', () => {
-    for (const u of ['/a', '/b', '/c']) client.get(u).subscribe({ error: () => {} });
+    for (const u of ['/a', '/b', '/c']) client.get(u).subscribe({ error: () => undefined });
     for (const u of ['/a', '/b', '/c']) {
       http.expectOne(u).flush({ error: { code: 'unauthorized', message: 'no' } }, { status: 401, statusText: 'x' });
     }
@@ -65,7 +65,7 @@ describe('errorInterceptor', () => {
   it('401 with SKIP_AUTH_REDIRECT does not navigate', () => {
     client
       .get('/a', { context: new HttpContext().set(SKIP_AUTH_REDIRECT, true) })
-      .subscribe({ error: () => {} });
+      .subscribe({ error: () => undefined });
     http.expectOne('/a').flush({ error: { code: 'unauthorized', message: 'no' } }, { status: 401, statusText: 'x' });
     expect(router.navigate).not.toHaveBeenCalled();
   });
@@ -80,7 +80,7 @@ describe('errorInterceptor', () => {
   });
 
   it('412 toasts the PAT hint', () => {
-    client.get('/a').subscribe({ error: () => {} });
+    client.get('/a').subscribe({ error: () => undefined });
     http.expectOne('/a').flush(
       { error: { code: 'gitlab_credentials_missing', message: 'x' } },
       { status: 412, statusText: 'x' },
@@ -113,7 +113,7 @@ describe('errorInterceptor', () => {
 
   it('POST is not retried on 503', () => {
     vi.useFakeTimers();
-    client.post('/a', {}).subscribe({ error: () => {} });
+    client.post('/a', {}).subscribe({ error: () => undefined });
     http.expectOne('/a').flush(null, { status: 503, statusText: 'x' });
     vi.advanceTimersByTime(5000);
     http.expectNone('/a');

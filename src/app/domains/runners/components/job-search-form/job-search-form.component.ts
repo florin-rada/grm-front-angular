@@ -1,4 +1,3 @@
-import { NgFor } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { JOB_STATUSES, JobStatus } from '../../../../core/api/api.types';
@@ -12,7 +11,7 @@ function dateValue(d: Date | undefined): string {
   selector: 'app-job-search-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, FormsModule],
+  imports: [FormsModule],
   templateUrl: './job-search-form.component.html',
 })
 export class JobSearchFormComponent {

@@ -17,13 +17,11 @@
       class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
       (change)="groupByChange.emit($any($event.target).value)"
     >
-      <option
-        *ngFor="let g of groupings; trackBy: trackByValue"
-        [value]="g.value"
-        [selected]="g.value === groupBy"
-      >
-        {{ g.label }}
-      </option>
+      @for (g of groupings; track g.value) {
+        <option [value]="g.value" [selected]="g.value === groupBy">
+          {{ g.label }}
+        </option>
+      }
     </select>
   </label>
 
@@ -34,13 +32,11 @@
       (change)="onTeam($any($event.target).value)"
     >
       <option value="" [selected]="teamId === null">All teams</option>
-      <option
-        *ngFor="let t of teams; trackBy: trackByValue"
-        [value]="t.value"
-        [selected]="t.value === teamId"
-      >
-        {{ t.label }}
-      </option>
+      @for (t of teams; track t.value) {
+        <option [value]="t.value" [selected]="t.value === teamId">
+          {{ t.label }}
+        </option>
+      }
     </select>
   </label>
 </div>

@@ -16,12 +16,13 @@
     </ng-template>
   </app-data-table>
 
-  <app-pagination
-    *ngIf="total > 0"
-    [total]="total"
-    [page]="page"
-    [pageSize]="pageSize"
-    (pageChange)="pageChange.emit($event)"
-    (pageSizeChange)="pageSizeChange.emit($event)"
-  ></app-pagination>
+  @if (total > 0) {
+    <app-pagination
+      [total]="total"
+      [page]="page"
+      [pageSize]="pageSize"
+      (pageChange)="pageChange.emit($event)"
+      (pageSizeChange)="pageSizeChange.emit($event)"
+    ></app-pagination>
+  }
 </div>

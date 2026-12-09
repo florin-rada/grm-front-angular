@@ -1,19 +1,22 @@
 <div>
-  <app-page-spinner *ngIf="loading"></app-page-spinner>
+  @if (loading) {
+    <app-page-spinner></app-page-spinner>
+  }
 
-  <app-empty-state
-    *ngIf="!loading && (!insights || insights.length === 0)"
-    [message]="emptyMessage"
-    icon="💡"
-  ></app-empty-state>
+  @if (!loading && (!insights || insights.length === 0)) {
+    <app-empty-state [message]="emptyMessage" icon="💡"></app-empty-state>
+  }
 
-  <div *ngIf="!loading && insights && insights.length > 0" class="flex flex-col gap-3">
-    <app-insight-card
-      *ngFor="let v of insights; trackBy: trackById"
-      [item]="v"
-      [canResolve]="canResolve"
-      [resolving]="resolvingId !== null && resolvingId === v.insight.id"
-      (resolve)="resolve.emit($event)"
-    ></app-insight-card>
-  </div>
+  @if (!loading && insights && insights.length > 0) {
+    <div class="flex flex-col gap-3">
+      @for (v of insights; track v.insight.id) {
+        <app-insight-card
+          [item]="v"
+          [canResolve]="canResolve"
+          [resolving]="resolvingId !== null && resolvingId === v.insight.id"
+          (resolve)="resolve.emit($event)"
+        ></app-insight-card>
+      }
+    </div>
+  }
 </div>

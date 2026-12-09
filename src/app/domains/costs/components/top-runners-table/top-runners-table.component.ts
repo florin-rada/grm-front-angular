@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RunnerCost } from '../../../../core/api/api.types';
@@ -15,7 +14,7 @@ interface RunnerRow extends RunnerCost {
   selector: 'app-top-runners-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DataTableComponent, TableCellDirective, NgIf, RouterLink, MoneyPipe],
+  imports: [DataTableComponent, TableCellDirective, RouterLink, MoneyPipe],
   templateUrl: './top-runners-table.component.html',
 })
 export class TopRunnersTableComponent {

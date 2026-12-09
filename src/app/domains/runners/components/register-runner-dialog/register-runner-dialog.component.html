@@ -6,36 +6,45 @@
       [linkTo]="missingCredentials ? settingsLink : undefined"
     ></app-inline-error>
 
-    <p *ngIf="!candidates || candidates.state === 'loading' || candidates.state === 'idle'" class="text-sm text-gray-500">
-      Loading runners from GitLab...
-    </p>
-    <div *ngIf="candidates?.state === 'error'" class="text-sm text-red-600">
-      <span *ngIf="!error">{{ candidates?.error }}</span>
-      <button type="button" class="ml-2 underline" (click)="retry.emit()">Retry</button>
-    </div>
-    <p *ngIf="candidates?.state === 'success' && candidates?.data?.length === 0" class="text-sm text-gray-500">
-      GitLab returned no runners for your credentials.
-    </p>
+    @if (!candidates || candidates.state === 'loading' || candidates.state === 'idle') {
+      <p class="text-sm text-gray-500">Loading runners from GitLab...</p>
+    }
+    @if (candidates?.state === 'error') {
+      <div class="text-sm text-red-600">
+        @if (!error) {
+          <span>{{ candidates?.error }}</span>
+        }
+        <button type="button" class="ml-2 underline" (click)="retry.emit()">Retry</button>
+      </div>
+    }
+    @if (candidates?.state === 'success' && candidates?.data?.length === 0) {
+      <p class="text-sm text-gray-500">GitLab returned no runners for your credentials.</p>
+    }
 
-    <fieldset *ngIf="candidates?.data as list" class="max-h-64 overflow-y-auto space-y-1">
-      <legend class="sr-only">GitLab runners</legend>
-      <label
-        *ngFor="let r of list"
-        class="flex items-center gap-2 rounded px-2 py-1 text-sm"
-        [class.opacity-60]="isRegistered(r)"
-      >
-        <input
-          type="radio"
-          name="gitlab-runner"
-          [value]="r.id"
-          [disabled]="isRegistered(r)"
-          [checked]="selectedId === r.id"
-          (change)="select(r)"
-        />
-        <span class="flex-1 truncate">{{ label(r) }}</span>
-        <span *ngIf="isRegistered(r)" class="text-xs text-gray-500">Already registered</span>
-      </label>
-    </fieldset>
+    @if (candidates?.data; as list) {
+      <fieldset class="max-h-64 overflow-y-auto space-y-1">
+        <legend class="sr-only">GitLab runners</legend>
+        @for (r of list; track r) {
+          <label
+            class="flex items-center gap-2 rounded px-2 py-1 text-sm"
+            [class.opacity-60]="isRegistered(r)"
+          >
+            <input
+              type="radio"
+              name="gitlab-runner"
+              [value]="r.id"
+              [disabled]="isRegistered(r)"
+              [checked]="selectedId === r.id"
+              (change)="select(r)"
+            />
+            <span class="flex-1 truncate">{{ label(r) }}</span>
+            @if (isRegistered(r)) {
+              <span class="text-xs text-gray-500">Already registered</span>
+            }
+          </label>
+        }
+      </fieldset>
+    }
 
     <div>
       <label for="register-team" class="block text-sm font-medium text-gray-700 mb-1">Team</label>
@@ -45,19 +54,27 @@
         (change)="teamValue = $any($event.target).value"
       >
         <option value="" [selected]="teamValue === ''">Personal team</option>
-        <option *ngFor="let t of teamOptions" [value]="t.team?.id" [selected]="teamValue === '' + t.team?.id">
-          {{ t.team?.name }}
-        </option>
+        @for (t of teamOptions; track t) {
+          <option [value]="t.team?.id" [selected]="teamValue === '' + t.team?.id">
+            {{ t.team?.name }}
+          </option>
+        }
       </select>
     </div>
     <label class="flex items-center gap-2 text-sm text-gray-700">
-      <input type="checkbox" [checked]="isShared" (change)="isShared = $any($event.target).checked" />
+      <input
+        type="checkbox"
+        [checked]="isShared"
+        (change)="isShared = $any($event.target).checked"
+      />
       Share with the team's members
     </label>
   </div>
 
   <ng-container modal-footer>
     <app-button variant="secondary" [disabled]="busy" (click)="cancelled.emit()">Cancel</app-button>
-    <app-button [loading]="busy" [disabled]="selectedId === null" (click)="submit()">Add runner</app-button>
+    <app-button [loading]="busy" [disabled]="selectedId === null" (click)="submit()"
+      >Add runner</app-button
+    >
   </ng-container>
 </app-modal>

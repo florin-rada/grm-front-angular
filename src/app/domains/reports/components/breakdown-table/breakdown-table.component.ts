@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Breakdown } from '../../../../core/api/api.types';
@@ -16,7 +15,7 @@ interface BreakdownRow extends Breakdown {
   selector: 'app-breakdown-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, RouterLink, DataTableComponent, TableCellDirective, DurationPipe],
+  imports: [RouterLink, DataTableComponent, TableCellDirective, DurationPipe],
   templateUrl: './breakdown-table.component.html',
 })
 export class BreakdownTableComponent {
@@ -30,7 +29,11 @@ export class BreakdownTableComponent {
   readonly columns: TableColumn<BreakdownRow>[] = [
     { field: 'label', header: 'Runner' },
     { field: 'job_count', header: 'Jobs', cell: (r) => String(r.stats?.job_count ?? 0) },
-    { field: 'failure_rate', header: 'Failure rate', cell: (r) => `${Math.round((r.stats?.failure_rate ?? 0) * 1000) / 10}%` },
+    {
+      field: 'failure_rate',
+      header: 'Failure rate',
+      cell: (r) => `${Math.round((r.stats?.failure_rate ?? 0) * 1000) / 10}%`,
+    },
     { field: 'avg_duration', header: 'Avg duration' },
     { field: 'duration', header: 'Total duration' },
   ];

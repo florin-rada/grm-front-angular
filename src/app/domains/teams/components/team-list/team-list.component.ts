@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { TeamSummary } from '../../../../core/api/api.types';
 import { DataTableComponent, TableColumn } from '../../../../shared/ui/tables/data-table.component';
@@ -10,7 +9,7 @@ export type TeamRow = TeamSummary & { id: number };
   selector: 'app-team-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, DataTableComponent, TableCellDirective],
+  imports: [DataTableComponent, TableCellDirective],
   template: `
     <app-data-table
       caption="Teams"
@@ -28,18 +27,20 @@ export type TeamRow = TeamSummary & { id: number };
           (click)="$event.preventDefault()"
           >{{ row.team?.name }}</a
         >
-        <span
-          *ngIf="row.team?.is_personal"
-          class="ml-2 px-2 py-0.5 rounded-full text-xs font-medium text-gray-600 bg-gray-100"
-          >Personal</span
-        >
+        @if (row.team?.is_personal) {
+          <span class="ml-2 px-2 py-0.5 rounded-full text-xs font-medium text-gray-600 bg-gray-100"
+            >Personal</span
+          >
+        }
       </ng-template>
     </app-data-table>
   `,
 })
 export class TeamListComponent {
   @Input() set teams(v: TeamSummary[]) {
-    this.rows = v.filter((t) => t.team?.id !== undefined).map((t) => ({ ...t, id: t.team!.id as number }));
+    this.rows = v
+      .filter((t) => t.team?.id !== undefined)
+      .map((t) => ({ ...t, id: t.team!.id as number }));
   }
   @Input() loading = false;
   @Output() selected = new EventEmitter<number>();

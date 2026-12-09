@@ -1,15 +1,11 @@
-import { Component, NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { RouterOutlet } from '@angular/router';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { of } from 'rxjs';
 
 import { ShellComponent } from './shell.component';
-import { SidebarComponent } from '../sidebar/sidebar.component';
-import { TopbarComponent } from '../topbar/topbar.component';
-import { PageContainerComponent } from '../page-container/page-container.component';
-import { NotificationToastComponent } from '../topbar/notification-toast.component';
 import { AuthService } from '../../core/services/auth.service';
 
 // Minimal stub components to replace the real ones

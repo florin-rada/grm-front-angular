@@ -1,13 +1,17 @@
 <div class="flex flex-wrap items-end gap-4" role="search" aria-label="Runner filters">
   <div>
-    <label for="runner-filter-team" class="block text-xs font-medium text-gray-600 mb-1">Team</label>
+    <label for="runner-filter-team" class="block text-xs font-medium text-gray-600 mb-1"
+      >Team</label
+    >
     <select
       id="runner-filter-team"
       class="border border-gray-300 rounded-lg px-3 py-2 text-sm"
       (change)="onTeam($any($event.target).value)"
     >
       <option value="" [selected]="filter.team_id === undefined">All teams</option>
-      <option *ngFor="let t of teams" [value]="t.value" [selected]="filter.team_id === t.value">{{ t.label }}</option>
+      @for (t of teams; track t) {
+        <option [value]="t.value" [selected]="filter.team_id === t.value">{{ t.label }}</option>
+      }
     </select>
   </div>
 
@@ -24,14 +28,18 @@
   </div>
 
   <div>
-    <label for="runner-filter-status" class="block text-xs font-medium text-gray-600 mb-1">Status</label>
+    <label for="runner-filter-status" class="block text-xs font-medium text-gray-600 mb-1"
+      >Status</label
+    >
     <select
       id="runner-filter-status"
       class="border border-gray-300 rounded-lg px-3 py-2 text-sm"
       (change)="onStatus($any($event.target).value)"
     >
       <option value="" [selected]="filter.status === undefined">All statuses</option>
-      <option *ngFor="let s of statuses" [value]="s" [selected]="filter.status === s">{{ label(s) }}</option>
+      @for (s of statuses; track s) {
+        <option [value]="s" [selected]="filter.status === s">{{ label(s) }}</option>
+      }
     </select>
   </div>
 

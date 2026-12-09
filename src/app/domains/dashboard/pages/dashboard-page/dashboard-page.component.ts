@@ -5,7 +5,7 @@ import {
   computed,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
   BehaviorSubject,
@@ -264,5 +264,4 @@ export class DashboardPageComponent {
     this.selectedCurrency.set(c);
   }
 
-  trackByValue = (_: number, o: FilterOption) => o.value;
 }

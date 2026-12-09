@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { Job, Page } from '../../../../core/api/api.types';
 import { DurationPipe } from '../../../../shared/pipes/duration.pipe';
@@ -13,7 +12,6 @@ import { TableCellDirective } from '../../../../shared/ui/tables/table-cell.dire
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgIf,
     DataTableComponent,
     TableCellDirective,
     PaginationComponent,

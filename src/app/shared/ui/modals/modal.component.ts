@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import {
   AfterViewChecked,
   ChangeDetectionStrategy,
@@ -10,45 +9,37 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { ButtonComponent } from '../buttons/button.component';
 
 @Component({
   selector: 'app-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, ButtonComponent],
   template: `
-    <div
-      *ngIf="open"
-      class="fixed inset-0 z-50 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-labelledby]="'modal-title-' + uid"
-    >
-      <!-- Backdrop -->
+    @if (open) {
       <div
-        class="fixed inset-0 bg-black/40 transition-opacity"
-        (click)="closed.emit()"
-      ></div>
-
-      <!-- Panel -->
-      <div
-        #panel
-        tabindex="-1"
-        class="relative bg-white rounded-xl shadow-xl max-w-lg w-full mx-auto mt-24 p-6 focus:outline-none"
+        class="fixed inset-0 z-50 overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-labelledby]="'modal-title-' + uid"
       >
-        <h2
-          [id]="'modal-title-' + uid"
-          class="text-lg font-semibold text-gray-900 mb-4"
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-black/40 transition-opacity" role="presentation" aria-hidden="true" (click)="closed.emit()"></div>
+        <!-- Panel -->
+        <div
+          #panel
+          tabindex="-1"
+          class="relative bg-white rounded-xl shadow-xl max-w-lg w-full mx-auto mt-24 p-6 focus:outline-none"
         >
-          {{ title }}
-        </h2>
-        <ng-content></ng-content>
-        <div class="mt-4 flex justify-end gap-2">
-          <ng-content select="[modal-footer]"></ng-content>
+          <h2 [id]="'modal-title-' + uid" class="text-lg font-semibold text-gray-900 mb-4">
+            {{ title }}
+          </h2>
+          <ng-content></ng-content>
+          <div class="mt-4 flex justify-end gap-2">
+            <ng-content select="[modal-footer]"></ng-content>
+          </div>
         </div>
       </div>
-    </div>
+    }
   `,
 })
 export class ModalComponent implements AfterViewChecked {

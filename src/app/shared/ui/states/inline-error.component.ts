@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -6,23 +5,25 @@ import { RouterLink } from '@angular/router';
   selector: 'app-inline-error',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, RouterLink],
+  imports: [RouterLink],
   template: `
-    <div
-      *ngIf="message"
-      role="alert"
-      class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-    >
-      {{ message }}
-      <a
-        *ngIf="linkLabel && linkTo"
-        [routerLink]="linkPath"
-        [queryParams]="linkQuery"
-        class="ml-2 font-medium underline hover:text-red-900"
+    @if (message) {
+      <div
+        role="alert"
+        class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
       >
-        {{ linkLabel }}
-      </a>
-    </div>
+        {{ message }}
+        @if (linkLabel && linkTo) {
+          <a
+            [routerLink]="linkPath"
+            [queryParams]="linkQuery"
+            class="ml-2 font-medium underline hover:text-red-900"
+          >
+            {{ linkLabel }}
+          </a>
+        }
+      </div>
+    }
   `,
 })
 export class InlineErrorComponent {

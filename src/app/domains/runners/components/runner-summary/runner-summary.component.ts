@@ -1,4 +1,3 @@
-import { NgFor, NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
 import { RunnerView } from '../../../../core/api/api.types';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
@@ -9,7 +8,7 @@ import { RunnerStateService } from '../../services/runner-state.service';
   selector: 'app-runner-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, NgFor, StatusBadgeComponent, RelativeTimePipe],
+  imports: [StatusBadgeComponent, RelativeTimePipe],
   templateUrl: './runner-summary.component.html',
 })
 export class RunnerSummaryComponent {

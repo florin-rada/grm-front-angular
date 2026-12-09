@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { ChartSeries } from '../../../../shared/models/chart.model';
 import { LineChartComponent } from '../../../../shared/ui/charts/line-chart.component';
@@ -7,7 +6,7 @@ import { LineChartComponent } from '../../../../shared/ui/charts/line-chart.comp
   selector: 'app-costs-trend-chart',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LineChartComponent, NgIf],
+  imports: [LineChartComponent],
   templateUrl: './cost-trend-chart.component.html',
 })
 export class CostsTrendChartComponent {

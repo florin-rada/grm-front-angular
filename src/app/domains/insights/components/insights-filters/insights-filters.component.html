@@ -6,9 +6,11 @@
       aria-label="Status"
       (change)="onStatus($any($event.target).value)"
     >
-      <option *ngFor="let o of statusOptions" [value]="o.value" [selected]="query.status === o.value">
-        {{ o.label }}
-      </option>
+      @for (o of statusOptions; track o) {
+        <option [value]="o.value" [selected]="query.status === o.value">
+          {{ o.label }}
+        </option>
+      }
     </select>
   </label>
 
@@ -20,9 +22,11 @@
       (change)="onType($any($event.target).value)"
     >
       <option value="">All</option>
-      <option *ngFor="let o of typeOptions" [value]="o.value" [selected]="query.types[0] === o.value">
-        {{ o.label }}
-      </option>
+      @for (o of typeOptions; track o) {
+        <option [value]="o.value" [selected]="query.types[0] === o.value">
+          {{ o.label }}
+        </option>
+      }
     </select>
   </label>
 
@@ -34,9 +38,11 @@
       (change)="onSeverity($any($event.target).value)"
     >
       <option value="">All</option>
-      <option *ngFor="let o of severityOptions" [value]="o.value" [selected]="query.severities[0] === o.value">
-        {{ o.label }}
-      </option>
+      @for (o of severityOptions; track o) {
+        <option [value]="o.value" [selected]="query.severities[0] === o.value">
+          {{ o.label }}
+        </option>
+      }
     </select>
   </label>
 
@@ -48,9 +54,11 @@
       (change)="onRunner($any($event.target).value)"
     >
       <option value="">All</option>
-      <option *ngFor="let o of runners" [value]="o.value" [selected]="query.runner_ids[0] === o.value">
-        {{ o.label }}
-      </option>
+      @for (o of runners; track o) {
+        <option [value]="o.value" [selected]="query.runner_ids[0] === o.value">
+          {{ o.label }}
+        </option>
+      }
     </select>
   </label>
 </div>

@@ -1,4 +1,3 @@
-import { NgFor } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { Bucket, CostGroupBy } from '../../../../core/api/api.types';
 import { FilterOption } from '../../../../shared/models/filter.model';
@@ -9,7 +8,7 @@ import { TimeWindowFilterComponent } from '../../../../shared/ui/filters/time-wi
   selector: 'app-costs-filters',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, TimeWindowFilterComponent],
+  imports: [TimeWindowFilterComponent],
   templateUrl: './costs-filters.component.html',
 })
 export class CostsFiltersComponent {
@@ -35,7 +34,6 @@ export class CostsFiltersComponent {
     { value: 'none', label: 'None' },
   ];
 
-  trackByValue = (_: number, o: { value: string | number }) => o.value;
 
   onTeam(value: string): void {
     this.teamChange.emit(value === '' ? null : Number(value));

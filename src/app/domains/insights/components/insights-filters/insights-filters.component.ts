@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { NgFor } from '@angular/common';
+
 import { INSIGHT_SEVERITIES, INSIGHT_TYPES } from '../../../../core/api/api.types';
 import { FilterOption } from '../../../../shared/models/filter.model';
 import { InsightQuery, InsightStatusFilter } from '../../models/insight-view.model';
@@ -17,7 +17,6 @@ const TYPE_LABELS: Record<string, string> = {
   selector: 'app-insights-filters',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor],
   templateUrl: './insights-filters.component.html',
 })
 export class InsightsFiltersComponent {

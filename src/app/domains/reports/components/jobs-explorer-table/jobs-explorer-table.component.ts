@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Job, Page } from '../../../../core/api/api.types';
@@ -15,7 +14,6 @@ import { TableCellDirective } from '../../../../shared/ui/tables/table-cell.dire
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgIf,
     RouterLink,
     DataTableComponent,
     TableCellDirective,
@@ -45,7 +43,11 @@ export class JobsExplorerTableComponent {
     { field: 'status', header: 'Status' },
     { field: 'branch', header: 'Branch', cell: (j) => j.branch || '—' },
     { field: 'runner', header: 'Runner' },
-    { field: 'started_at', header: 'Started', cell: (j) => (j.started_at ? j.started_at.replace('T', ' ').slice(0, 16) : '—') },
+    {
+      field: 'started_at',
+      header: 'Started',
+      cell: (j) => (j.started_at ? j.started_at.replace('T', ' ').slice(0, 16) : '—'),
+    },
     { field: 'duration', header: 'Duration' },
     { field: 'queued_duration', header: 'Queued' },
   ];

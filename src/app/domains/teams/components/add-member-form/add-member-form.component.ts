@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AddMemberInput } from '../../../../core/api/api.types';
@@ -9,12 +8,14 @@ import { InlineErrorComponent } from '../../../../shared/ui/states/inline-error.
   selector: 'app-add-member-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, ReactiveFormsModule, ButtonComponent, InlineErrorComponent],
+  imports: [ReactiveFormsModule, ButtonComponent, InlineErrorComponent],
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-3" novalidate>
       <div class="flex flex-wrap items-end gap-3">
         <div class="flex-1 min-w-48">
-          <label for="member-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <label for="member-email" class="block text-sm font-medium text-gray-700 mb-1"
+            >Email</label
+          >
           <input
             id="member-email"
             type="email"
@@ -35,7 +36,9 @@ import { InlineErrorComponent } from '../../../../shared/ui/states/inline-error.
         </div>
         <app-button type="submit" [loading]="busy">Add member</app-button>
       </div>
-      <p *ngIf="showEmailError" class="text-xs text-red-600">Enter a valid email address.</p>
+      @if (showEmailError) {
+        <p class="text-xs text-red-600">Enter a valid email address.</p>
+      }
       <app-inline-error [message]="error"></app-inline-error>
     </form>
   `,
@@ -46,7 +49,10 @@ export class AddMemberFormComponent {
   @Output() added = new EventEmitter<AddMemberInput>();
 
   readonly form = new FormGroup({
-    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
     role: new FormControl<'member' | 'admin'>('member', { nonNullable: true }),
   });
 

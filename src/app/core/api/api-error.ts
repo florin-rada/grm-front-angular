@@ -28,7 +28,7 @@ export class ApiError extends Error {
     if (err.status === 0) {
       return new ApiError(0, 'network', NETWORK_MESSAGE);
     }
-    let body: unknown = null;
+    let body: unknown;
     try {
       body = JSON.parse(await (err.error as Blob).text());
     } catch {

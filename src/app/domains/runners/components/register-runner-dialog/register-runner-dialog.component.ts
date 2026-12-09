@@ -1,5 +1,12 @@
-import { NgFor, NgIf } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
 import { ApiError } from '../../../../core/api/api-error';
 import { GitlabRunner, RegisterRunnerInput, TeamSummary } from '../../../../core/api/api.types';
 import { APP_PATHS } from '../../../../core/config/app-paths';
@@ -12,7 +19,7 @@ import { InlineErrorComponent } from '../../../../shared/ui/states/inline-error.
   selector: 'app-register-runner-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, NgFor, ModalComponent, ButtonComponent, InlineErrorComponent],
+  imports: [ModalComponent, ButtonComponent, InlineErrorComponent],
   templateUrl: './register-runner-dialog.component.html',
 })
 export class RegisterRunnerDialogComponent implements OnChanges {

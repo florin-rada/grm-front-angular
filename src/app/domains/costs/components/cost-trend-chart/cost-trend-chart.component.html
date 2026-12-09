@@ -1,8 +1,8 @@
 <div class="bg-white rounded-xl border border-gray-200 p-4">
   <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-1">Cost Trend</h2>
-  <p *ngIf="data && data.length > 1" class="text-xs text-gray-500 mb-2">
-    Currencies are shown as separate lines: {{ names }}.
-  </p>
+  @if (data && data.length > 1) {
+    <p class="text-xs text-gray-500 mb-2">Currencies are shown as separate lines: {{ names }}.</p>
+  }
   <app-line-chart
     [data]="data"
     [loading]="loading"

@@ -1,28 +1,32 @@
 <div class="bg-white rounded-xl border border-gray-200 p-4">
   <h3 class="text-sm font-semibold text-gray-700 mb-1">Tags: Job Count vs Failure Rate</h3>
   <p class="text-xs text-gray-500 mb-4">
-    Each bubble is a runner tag; its size is the average job duration. A job counts under every tag of its runner.
+    Each bubble is a runner tag; its size is the average job duration. A job counts under every tag
+    of its runner.
   </p>
 
-  <app-skeleton-block *ngIf="loading" height="300px"></app-skeleton-block>
+  @if (loading) {
+    <app-skeleton-block height="300px"></app-skeleton-block>
+  }
 
-  <app-empty-state
-    *ngIf="!loading && (!data || data.length === 0)"
-    message="No tag data in this window."
-  ></app-empty-state>
+  @if (!loading && (!data || data.length === 0)) {
+    <app-empty-state message="No tag data in this window."></app-empty-state>
+  }
 
-  <div class="h-80" *ngIf="!loading && data && data.length > 0">
-    <ngx-charts-bubble-chart
-      [results]="data"
-      [xAxis]="true"
-      [yAxis]="true"
-      [showXAxisLabel]="true"
-      [showYAxisLabel]="true"
-      xAxisLabel="Job count"
-      yAxisLabel="Failure rate (%)"
-      [legend]="true"
-      [minRadius]="6"
-      [maxRadius]="30"
-    ></ngx-charts-bubble-chart>
-  </div>
+  @if (!loading && data && data.length > 0) {
+    <div class="h-80">
+      <ngx-charts-bubble-chart
+        [results]="data"
+        [xAxis]="true"
+        [yAxis]="true"
+        [showXAxisLabel]="true"
+        [showYAxisLabel]="true"
+        xAxisLabel="Job count"
+        yAxisLabel="Failure rate (%)"
+        [legend]="true"
+        [minRadius]="6"
+        [maxRadius]="30"
+      ></ngx-charts-bubble-chart>
+    </div>
+  }
 </div>

@@ -1,45 +1,63 @@
 <app-drawer [title]="title" [open]="open" (closed)="closed.emit()">
-  <p *ngIf="!detail || detail.state === 'loading' || detail.state === 'idle'" class="text-sm text-gray-500">
-    Loading pipeline...
-  </p>
-  <p *ngIf="detail?.state === 'error'" role="alert" class="text-sm text-red-600">{{ detail?.error }}</p>
+  @if (!detail || detail.state === 'loading' || detail.state === 'idle') {
+    <p class="text-sm text-gray-500">Loading pipeline...</p>
+  }
+  @if (detail?.state === 'error') {
+    <p role="alert" class="text-sm text-red-600">{{ detail?.error }}</p>
+  }
 
-  <div *ngIf="detail?.data as d" class="space-y-4">
-    <div class="flex items-center gap-2">
-      <app-status-badge [status]="d.pipeline.status ?? ''"></app-status-badge>
-      <span class="text-sm text-gray-700">{{ d.pipeline.ref || '—' }}</span>
+  @if (detail?.data; as d) {
+    <div class="space-y-4">
+      <div class="flex items-center gap-2">
+        <app-status-badge [status]="d.pipeline.status ?? ''"></app-status-badge>
+        <span class="text-sm text-gray-700">{{ d.pipeline.ref || '—' }}</span>
+      </div>
+      @if (d.project) {
+        <p class="text-sm text-gray-600">
+          Project:
+          @if (d.project.web_url) {
+            <a
+              [href]="d.project.web_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-blue-600 hover:underline"
+              >{{ d.project.path_with_namespace || d.project.name }}</a
+            >
+          } @else {
+            {{ d.project.path_with_namespace || d.project.name }}
+          }
+        </p>
+      }
+      @if (d.pipeline.web_url) {
+        <a
+          [href]="d.pipeline.web_url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-block text-sm font-medium text-blue-600 hover:underline"
+          >Open in GitLab</a
+        >
+      }
+      <section aria-labelledby="pipeline-jobs-heading">
+        <h3 id="pipeline-jobs-heading" class="text-sm font-semibold text-gray-700 mb-2">
+          Jobs on visible runners
+        </h3>
+        @if (d.jobs.length === 0) {
+          <p class="text-sm text-gray-500">No visible jobs.</p>
+        }
+        <ul class="space-y-2">
+          @for (job of d.jobs; track job) {
+            <li class="flex items-center justify-between gap-2 text-sm">
+              <div class="min-w-0">
+                <div class="truncate">{{ job.name }}</div>
+                <div class="text-xs text-gray-500">
+                  {{ job.stage || '—' }} · {{ job.duration | duration }}
+                </div>
+              </div>
+              <app-status-badge [status]="job.status ?? ''"></app-status-badge>
+            </li>
+          }
+        </ul>
+      </section>
     </div>
-    <p *ngIf="d.project" class="text-sm text-gray-600">
-      Project:
-      <a
-        *ngIf="d.project.web_url; else plainProject"
-        [href]="d.project.web_url"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-blue-600 hover:underline"
-      >{{ d.project.path_with_namespace || d.project.name }}</a>
-      <ng-template #plainProject>{{ d.project.path_with_namespace || d.project.name }}</ng-template>
-    </p>
-    <a
-      *ngIf="d.pipeline.web_url"
-      [href]="d.pipeline.web_url"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="inline-block text-sm font-medium text-blue-600 hover:underline"
-    >Open in GitLab</a>
-
-    <section aria-labelledby="pipeline-jobs-heading">
-      <h3 id="pipeline-jobs-heading" class="text-sm font-semibold text-gray-700 mb-2">Jobs on visible runners</h3>
-      <p *ngIf="d.jobs.length === 0" class="text-sm text-gray-500">No visible jobs.</p>
-      <ul class="space-y-2">
-        <li *ngFor="let job of d.jobs" class="flex items-center justify-between gap-2 text-sm">
-          <div class="min-w-0">
-            <div class="truncate">{{ job.name }}</div>
-            <div class="text-xs text-gray-500">{{ job.stage || '—' }} · {{ job.duration | duration }}</div>
-          </div>
-          <app-status-badge [status]="job.status ?? ''"></app-status-badge>
-        </li>
-      </ul>
-    </section>
-  </div>
+  }
 </app-drawer>

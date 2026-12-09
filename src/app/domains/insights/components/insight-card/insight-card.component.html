@@ -2,13 +2,11 @@
   <div class="flex items-start justify-between gap-3">
     <div class="flex items-center gap-2">
       <app-status-badge [status]="item.insight.severity ?? ''"></app-status-badge>
-      <a
-        *ngIf="runnerLink"
-        [routerLink]="runnerLink"
-        class="text-xs text-blue-600 hover:underline"
-      >
-        Runner #{{ item.insight.runner_id }}
-      </a>
+      @if (runnerLink) {
+        <a [routerLink]="runnerLink" class="text-xs text-blue-600 hover:underline">
+          Runner #{{ item.insight.runner_id }}
+        </a>
+      }
     </div>
     <span class="text-xs text-gray-400">{{ item.insight.detected_at | relativeTime }}</span>
   </div>
@@ -18,17 +16,20 @@
   <p class="text-xs text-gray-500">{{ item.view.action }}</p>
 
   <div class="flex items-center justify-between mt-1">
-    <span *ngIf="item.insight.resolved_at" class="text-xs text-green-700">
-      Resolved ({{ item.insight.resolution ?? 'auto' }})
-    </span>
-    <button
-      *ngIf="canResolve && !item.insight.resolved_at"
-      type="button"
-      class="ml-auto px-3 py-1 rounded-md border border-gray-300 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-      [disabled]="resolving"
-      (click)="onResolve()"
-    >
-      Resolve
-    </button>
+    @if (item.insight.resolved_at) {
+      <span class="text-xs text-green-700">
+        Resolved ({{ item.insight.resolution ?? 'auto' }})
+      </span>
+    }
+    @if (canResolve && !item.insight.resolved_at) {
+      <button
+        type="button"
+        class="ml-auto px-3 py-1 rounded-md border border-gray-300 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+        [disabled]="resolving"
+        (click)="onResolve()"
+      >
+        Resolve
+      </button>
+    }
   </div>
 </div>

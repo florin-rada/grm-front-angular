@@ -1,4 +1,3 @@
-import { NgFor, NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { Bucket } from '../../../core/api/api.types';
 import { TimePreset } from '../../models/report-filter.model';
@@ -7,18 +6,18 @@ import { TimePreset } from '../../models/report-filter.model';
   selector: 'app-time-window-filter',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, NgIf],
   template: `
     <div class="flex flex-wrap items-end gap-3">
       <div class="flex gap-1" role="group" aria-label="Time window presets">
-        <button
-          *ngFor="let p of presets"
-          type="button"
-          class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          (click)="preset.emit(p)"
-        >
-          {{ p }}
-        </button>
+        @for (p of presets; track p) {
+          <button
+            type="button"
+            class="px-2 py-1 text-sm rounded border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            (click)="preset.emit(p)"
+          >
+            {{ p }}
+          </button>
+        }
       </div>
 
       <label class="flex flex-col text-xs text-gray-600">
@@ -41,17 +40,23 @@ import { TimePreset } from '../../models/report-filter.model';
         />
       </label>
 
-      <label *ngIf="showBucket" class="flex flex-col text-xs text-gray-600">
-        Bucket
-        <select
-          class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
-          (change)="bucketChange.emit($any($event.target).value)"
-        >
-          <option *ngFor="let b of buckets" [value]="b" [selected]="b === bucket">{{ b }}</option>
-        </select>
-      </label>
+      @if (showBucket) {
+        <label class="flex flex-col text-xs text-gray-600">
+          Bucket
+          <select
+            class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+            (change)="bucketChange.emit($any($event.target).value)"
+          >
+            @for (b of buckets; track b) {
+              <option [value]="b" [selected]="b === bucket">{{ b }}</option>
+            }
+          </select>
+        </label>
+      }
     </div>
-    <p *ngIf="error" role="alert" class="mt-2 text-sm text-red-600">{{ error }}</p>
+    @if (error) {
+      <p role="alert" class="mt-2 text-sm text-red-600">{{ error }}</p>
+    }
   `,
 })
 export class TimeWindowFilterComponent {

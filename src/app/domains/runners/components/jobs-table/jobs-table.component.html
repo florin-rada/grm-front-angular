@@ -8,21 +8,29 @@
 >
   <ng-template appTableCell="name" let-row>{{ row.name || '#' + row.gitlab_job_id }}</ng-template>
   <ng-template appTableCell="status" let-row>
-    <app-status-badge *ngIf="row.status; else noStatus" [status]="row.status"></app-status-badge>
-    <ng-template #noStatus>—</ng-template>
+    @if (row.status) {
+      <app-status-badge [status]="row.status"></app-status-badge>
+    } @else {
+      —
+    }
   </ng-template>
   <ng-template appTableCell="created_at" let-row>{{ row.created_at | relativeTime }}</ng-template>
   <ng-template appTableCell="duration" let-row>{{ row.duration | duration }}</ng-template>
-  <ng-template appTableCell="queued_duration" let-row>{{ row.queued_duration | duration }}</ng-template>
+  <ng-template appTableCell="queued_duration" let-row>{{
+    row.queued_duration | duration
+  }}</ng-template>
   <ng-template appTableCell="link" let-row>
-    <a
-      *ngIf="row.web_url; else noLink"
-      [href]="row.web_url"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="text-blue-600 hover:underline"
-    >Open</a>
-    <ng-template #noLink>—</ng-template>
+    @if (row.web_url) {
+      <a
+        [href]="row.web_url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-blue-600 hover:underline"
+        >Open</a
+      >
+    } @else {
+      —
+    }
   </ng-template>
 </app-data-table>
 

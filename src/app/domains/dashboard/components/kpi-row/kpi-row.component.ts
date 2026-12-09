@@ -1,4 +1,3 @@
-import { NgFor, NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { KpiCardComponent } from '../../../../shared/ui/cards/kpi-card.component';
 import { KpiItem } from '../../models/dashboard.model';
@@ -7,7 +6,7 @@ import { KpiItem } from '../../models/dashboard.model';
   selector: 'app-kpi-row',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, NgIf, KpiCardComponent],
+  imports: [KpiCardComponent],
   templateUrl: './kpi-row.component.html',
 })
 export class KpiRowComponent {
@@ -16,8 +15,6 @@ export class KpiRowComponent {
 
   readonly placeholders = Array.from({ length: 7 }, (_, i) => i);
 
-  trackByLabel = (_: number, k: KpiItem) => k.label;
-  trackByIndex = (i: number) => i;
 
   toneClass(k: KpiItem): string {
     if (k.tone === 'bad') return 'ring-2 ring-red-200 rounded-xl';

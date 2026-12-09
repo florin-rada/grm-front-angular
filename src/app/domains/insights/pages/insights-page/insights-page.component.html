@@ -7,13 +7,14 @@
     ></app-insights-filters>
   </div>
 
-  <app-error-state
-    *ngIf="data().state === 'error'"
-    [message]="data().error ?? 'Failed to load insights'"
-    (retry)="load()"
-  ></app-error-state>
+  @if (data().state === 'error') {
+    <app-error-state
+      [message]="data().error ?? 'Failed to load insights'"
+      (retry)="load()"
+    ></app-error-state>
+  }
 
-  <ng-container *ngIf="data().state !== 'error'">
+  @if (data().state !== 'error') {
     <app-insights-feed
       [insights]="data().data?.items ?? null"
       [loading]="data().state === 'loading' || data().state === 'idle'"
@@ -22,14 +23,14 @@
       [emptyMessage]="emptyMessage"
       (resolve)="onResolve($event)"
     ></app-insights-feed>
-
-    <app-pagination
-      *ngIf="data().data as page"
-      [total]="page.total"
-      [page]="page.page"
-      [pageSize]="page.per_page"
-      (pageChange)="onPageChange($event)"
-      (pageSizeChange)="onPageSizeChange($event)"
-    ></app-pagination>
-  </ng-container>
+    @if (data().data; as page) {
+      <app-pagination
+        [total]="page.total"
+        [page]="page.page"
+        [pageSize]="page.per_page"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      ></app-pagination>
+    }
+  }
 </app-page-container>

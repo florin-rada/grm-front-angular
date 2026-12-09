@@ -1,4 +1,4 @@
-import { NgClass, NgIf } from '@angular/common';
+import { NgClass } from '@angular/common';
 import {
   AfterViewChecked,
   ChangeDetectionStrategy,
@@ -15,14 +15,12 @@ import {
   selector: 'app-drawer',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, NgClass],
+  imports: [NgClass],
   template: `
     <!-- Overlay -->
-    <div
-      *ngIf="open"
-      class="fixed inset-0 z-40 bg-black/30 transition-opacity"
-      (click)="closed.emit()"
-    ></div>
+    @if (open) {
+      <div class="fixed inset-0 z-40 bg-black/30 transition-opacity" role="presentation" aria-hidden="true" (click)="closed.emit()"></div>
+    }
 
     <!-- Panel -->
     <aside

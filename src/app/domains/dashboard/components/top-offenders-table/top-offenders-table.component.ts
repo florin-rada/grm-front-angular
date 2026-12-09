@@ -1,4 +1,3 @@
-import { NgFor, NgIf } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -37,7 +36,7 @@ export const OFFENDER_TABS: TabItem[] = [
   selector: 'app-top-offenders-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, NgIf, RouterLink, DataTableComponent, TableCellDirective, TabsComponent, MoneyPipe],
+  imports: [RouterLink, DataTableComponent, TableCellDirective, TabsComponent, MoneyPipe],
   templateUrl: './top-offenders-table.component.html',
 })
 export class TopOffendersTableComponent implements OnChanges {
@@ -58,13 +57,16 @@ export class TopOffendersTableComponent implements OnChanges {
     return this.tab.startsWith('cost-');
   }
 
-  trackByValue = (_: number, c: string) => c;
 
   ngOnChanges(): void {
     this.rows = this.buildRows();
     const second = this.isCostTab ? 'Cost' : 'Failure rate';
     this.columns = [
-      { field: 'label', header: this.tab === 'cost-jobs' ? 'Job' : this.tab.endsWith('projects') ? 'Project' : 'Runner' },
+      {
+        field: 'label',
+        header:
+          this.tab === 'cost-jobs' ? 'Job' : this.tab.endsWith('projects') ? 'Project' : 'Runner',
+      },
       { field: this.isCostTab ? 'cost' : 'failureRate', header: second },
       { field: 'jobs', header: 'Jobs' },
     ];
@@ -82,9 +84,17 @@ export class TopOffendersTableComponent implements OnChanges {
     const c = this.currency;
     switch (this.tab) {
       case 'cost-runners':
-        return this.fromOffenders(c === null ? [] : (o?.by_cost?.runners?.[c] ?? []), true, 'Runner');
+        return this.fromOffenders(
+          c === null ? [] : (o?.by_cost?.runners?.[c] ?? []),
+          true,
+          'Runner',
+        );
       case 'cost-projects':
-        return this.fromOffenders(c === null ? [] : (o?.by_cost?.projects?.[c] ?? []), false, 'Project');
+        return this.fromOffenders(
+          c === null ? [] : (o?.by_cost?.projects?.[c] ?? []),
+          false,
+          'Project',
+        );
       case 'cost-jobs':
         return this.fromJobs(c === null ? [] : (o?.by_cost?.jobs?.[c] ?? []));
       case 'failing-runners':
@@ -116,4 +126,3 @@ export class TopOffendersTableComponent implements OnChanges {
     }));
   }
 }
-

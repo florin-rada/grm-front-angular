@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { APP_PATHS } from '../../../../core/config/app-paths';
@@ -10,7 +9,7 @@ import { InsightView } from '../../models/insight-view.model';
   selector: 'app-insight-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, RouterLink, StatusBadgeComponent, RelativeTimePipe],
+  imports: [RouterLink, StatusBadgeComponent, RelativeTimePipe],
   templateUrl: './insight-card.component.html',
 })
 export class InsightCardComponent {

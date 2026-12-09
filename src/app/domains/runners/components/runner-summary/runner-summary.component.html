@@ -9,16 +9,17 @@
   </div>
   <div class="flex items-start gap-2">
     <dt class="text-gray-500 w-28">Teams</dt>
-    <dd class="text-gray-900">{{ (runner.teams ?? []).map(t => t.name).join(', ') || '—' }}</dd>
+    <dd class="text-gray-900">{{ (runner.teams ?? []).map((t) => t.name).join(', ') || '—' }}</dd>
   </div>
   <div class="flex items-start gap-2">
     <dt class="text-gray-500 w-28">Tags</dt>
     <dd class="flex flex-wrap gap-1">
-      <span
-        *ngFor="let tag of runner.tags ?? []"
-        class="px-2 py-0.5 rounded bg-gray-100 text-xs text-gray-700"
-      >{{ tag }}</span>
-      <span *ngIf="(runner.tags ?? []).length === 0" class="text-gray-500">—</span>
+      @for (tag of runner.tags ?? []; track tag) {
+        <span class="px-2 py-0.5 rounded bg-gray-100 text-xs text-gray-700">{{ tag }}</span>
+      }
+      @if ((runner.tags ?? []).length === 0) {
+        <span class="text-gray-500">—</span>
+      }
     </dd>
   </div>
   <div class="flex items-center gap-2">

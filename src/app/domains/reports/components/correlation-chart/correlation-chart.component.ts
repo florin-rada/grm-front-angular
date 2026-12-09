@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
 import { SkeletonBlockComponent } from '../../../../shared/ui/loaders/skeleton-block.component';
@@ -10,7 +9,7 @@ import { BubbleSeries } from '../../models/report.model';
   selector: 'app-correlation-chart',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, NgxChartsModule, SkeletonBlockComponent, EmptyStateComponent],
+  imports: [NgxChartsModule, SkeletonBlockComponent, EmptyStateComponent],
   templateUrl: './correlation-chart.component.html',
 })
 export class CorrelationChartComponent {

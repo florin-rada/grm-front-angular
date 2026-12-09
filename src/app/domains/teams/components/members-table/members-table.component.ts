@@ -1,5 +1,11 @@
-import { NgFor, NgIf } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  inject,
+} from '@angular/core';
 import { Member, TeamRole } from '../../../../core/api/api.types';
 import { DataTableComponent, TableColumn } from '../../../../shared/ui/tables/data-table.component';
 import { TableCellDirective } from '../../../../shared/ui/tables/table-cell.directive';
@@ -16,7 +22,7 @@ type MemberRow = Member & { id: number };
   selector: 'app-members-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, NgIf, DataTableComponent, TableCellDirective],
+  imports: [DataTableComponent, TableCellDirective],
   template: `
     <app-data-table
       caption="Team members"
@@ -28,30 +34,35 @@ type MemberRow = Member & { id: number };
       [loading]="loading"
     >
       <ng-template appTableCell="role" let-row>
-        <ng-container *ngIf="rolesFor(row) as roles">
-          <select
-            *ngIf="roles.length > 0; else plainRole"
-            class="border border-gray-300 rounded px-2 py-1 text-sm"
-            [attr.aria-label]="'Role of ' + (row.email || row.username)"
-            [disabled]="busyUserId === row.user_id"
-            (click)="$event.stopPropagation()"
-            (change)="onRole(row, $any($event.target).value)"
-          >
-            <option *ngFor="let r of roles" [value]="r" [selected]="r === row.role">{{ r }}</option>
-          </select>
-          <ng-template #plainRole>{{ row.role }}</ng-template>
-        </ng-container>
+        @if (rolesFor(row); as roles) {
+          @if (roles.length > 0) {
+            <select
+              class="border border-gray-300 rounded px-2 py-1 text-sm"
+              [attr.aria-label]="'Role of ' + (row.email || row.username)"
+              [disabled]="busyUserId === row.user_id"
+              (click)="$event.stopPropagation()"
+              (change)="onRole(row, $any($event.target).value)"
+            >
+              @for (r of roles; track r) {
+                <option [value]="r" [selected]="r === row.role">{{ r }}</option>
+              }
+            </select>
+          } @else {
+            {{ row.role }}
+          }
+        }
       </ng-template>
       <ng-template appTableCell="actions" let-row>
-        <button
-          *ngIf="canRemove(row)"
-          type="button"
-          class="text-sm text-red-600 hover:underline disabled:opacity-50"
-          [disabled]="busyUserId === row.user_id"
-          (click)="$event.stopPropagation(); removed.emit(row)"
-        >
-          {{ row.user_id === callerUserId ? 'Leave' : 'Remove' }}
-        </button>
+        @if (canRemove(row)) {
+          <button
+            type="button"
+            class="text-sm text-red-600 hover:underline disabled:opacity-50"
+            [disabled]="busyUserId === row.user_id"
+            (click)="$event.stopPropagation(); removed.emit(row)"
+          >
+            {{ row.user_id === callerUserId ? 'Leave' : 'Remove' }}
+          </button>
+        }
       </ng-template>
     </app-data-table>
   `,
@@ -75,7 +86,7 @@ export class MembersTableComponent {
     { field: 'name', header: 'Name', cell: (m) => m.full_name || m.username || '' },
     { field: 'email', header: 'Email' },
     { field: 'role', header: 'Role' },
-    { field: 'actions', header: '' , width: '8rem' },
+    { field: 'actions', header: '', width: '8rem' },
   ];
 
   rolesFor(m: Member): TeamRole[] {
@@ -83,7 +94,10 @@ export class MembersTableComponent {
   }
 
   canRemove(m: Member): boolean {
-    return this.callerUserId !== null && this.rules.canRemoveMember(this.callerRole, this.callerUserId, m);
+    return (
+      this.callerUserId !== null &&
+      this.rules.canRemoveMember(this.callerRole, this.callerUserId, m)
+    );
   }
 
   onRole(member: Member, role: string): void {

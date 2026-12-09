@@ -46,10 +46,10 @@ export interface SyncUserChange {
             (click)="$event.stopPropagation()"
             (change)="onChange(row, $any($event.target).value)"
           >
-            @if (row.sync_user_id == null) {
+            @if (row.sync_user_id === null || row.sync_user_id === undefined) {
               <option value="" selected>Not set</option>
             }
-            @if (row.sync_user_id != null && !hasCandidate(row)) {
+            @if (row.sync_user_id !== null && row.sync_user_id !== undefined && !hasCandidate(row)) {
               <option [value]="row.sync_user_id" selected>User #{{ row.sync_user_id }}</option>
             }
             @for (m of candidatesOf(row); track m.user_id) {

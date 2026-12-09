@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { JobCost } from '../../../../core/api/api.types';
@@ -16,7 +15,7 @@ interface JobRow extends JobCost {
   selector: 'app-expensive-jobs-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DataTableComponent, TableCellDirective, NgIf, RouterLink, MoneyPipe, DurationPipe],
+  imports: [DataTableComponent, TableCellDirective, RouterLink, MoneyPipe, DurationPipe],
   templateUrl: './expensive-jobs-table.component.html',
 })
 export class ExpensiveJobsTableComponent {

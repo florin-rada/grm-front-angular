@@ -1,74 +1,106 @@
 <app-drawer [title]="title" [open]="open" (closed)="closed.emit()">
-  <div *ngIf="runner" class="space-y-6">
-    <app-runner-summary [runner]="runner"></app-runner-summary>
-
-    <a *ngIf="detailsLink" [routerLink]="detailsLink" class="inline-block text-sm font-medium text-blue-600 hover:underline">
-      View details
-    </a>
-
-    <section aria-labelledby="runner-insights-heading" class="border-t border-gray-100 pt-4">
-      <h3 id="runner-insights-heading" class="text-sm font-semibold text-gray-700 mb-3">Open insights</h3>
-      <p *ngIf="insights?.state === 'error'" class="text-sm text-red-600">{{ insights?.error }}</p>
-      <app-insights-feed
-        *ngIf="insights?.state !== 'error'"
-        [insights]="insights?.data ?? null"
-        [loading]="insights === null || insights.state === 'loading' || insights.state === 'idle'"
-        [canResolve]="canAdmin"
-        [resolvingId]="resolvingId"
-        emptyMessage="No open insights for this runner."
-        (resolve)="resolveInsight.emit($event)"
-      ></app-insights-feed>
-    </section>
-
-    <section aria-labelledby="runner-jobs-heading" class="border-t border-gray-100 pt-4">
-      <h3 id="runner-jobs-heading" class="text-sm font-semibold text-gray-700 mb-3">Latest jobs</h3>
-      <p *ngIf="latestJobs?.state === 'loading'" class="text-sm text-gray-500">Loading jobs...</p>
-      <p *ngIf="latestJobs?.state === 'error'" class="text-sm text-red-600">{{ latestJobs?.error }}</p>
-      <p *ngIf="latestJobs?.state === 'success' && latestJobs?.data?.length === 0" class="text-sm text-gray-500">
-        No jobs yet.
-      </p>
-      <ul *ngIf="latestJobs?.data as jobs" class="space-y-2">
-        <li *ngFor="let job of jobs" class="flex items-center justify-between gap-2 text-sm">
-          <div class="min-w-0">
-            <a
-              *ngIf="job.web_url; else plainName"
-              [href]="job.web_url"
-              target="_blank"
-              rel="noopener"
-              class="text-blue-600 hover:underline truncate"
-            >{{ job.name }}</a>
-            <ng-template #plainName><span class="truncate">{{ job.name }}</span></ng-template>
-            <div class="text-xs text-gray-500">{{ job.branch || '—' }} · {{ job.created_at | relativeTime }}</div>
-          </div>
-          <app-status-badge [status]="job.status ?? ''"></app-status-badge>
-        </li>
-      </ul>
-    </section>
-
-    <section *ngIf="canAdmin" aria-labelledby="runner-edit-heading" class="border-t border-gray-100 pt-4 space-y-3">
-      <h3 id="runner-edit-heading" class="text-sm font-semibold text-gray-700">Manage</h3>
-      <p *ngIf="writeBlockedReason" class="text-sm text-amber-700" role="note">{{ writeBlockedReason }}</p>
-      <app-inline-error
-        [message]="error?.message ?? null"
-        [linkLabel]="missingCredentials ? 'Open settings' : undefined"
-        [linkTo]="missingCredentials ? settingsLink : undefined"
-      ></app-inline-error>
-      <div>
-        <app-button
-          variant="secondary"
-          [disabled]="saving || writeBlockedReason !== null"
-          [attr.title]="writeBlockedReason"
-          (click)="onPause()"
+  @if (runner) {
+    <div class="space-y-6">
+      <app-runner-summary [runner]="runner"></app-runner-summary>
+      @if (detailsLink) {
+        <a
+          [routerLink]="detailsLink"
+          class="inline-block text-sm font-medium text-blue-600 hover:underline"
         >
-          {{ runner.paused ? 'Resume runner' : 'Pause runner' }}
-        </app-button>
-      </div>
-      <app-runner-edit-form
-        [runner]="runner"
-        [saving]="saving"
-        [disabled]="writeBlockedReason !== null"
-        (save)="onSave($event)"
-      ></app-runner-edit-form>
-    </section>
-  </div>
+          View details
+        </a>
+      }
+      <section aria-labelledby="runner-insights-heading" class="border-t border-gray-100 pt-4">
+        <h3 id="runner-insights-heading" class="text-sm font-semibold text-gray-700 mb-3">
+          Open insights
+        </h3>
+        @if (insights?.state === 'error') {
+          <p class="text-sm text-red-600">{{ insights?.error }}</p>
+        }
+        @if (insights?.state !== 'error') {
+          <app-insights-feed
+            [insights]="insights?.data ?? null"
+            [loading]="
+              insights === null || insights.state === 'loading' || insights.state === 'idle'
+            "
+            [canResolve]="canAdmin"
+            [resolvingId]="resolvingId"
+            emptyMessage="No open insights for this runner."
+            (resolve)="resolveInsight.emit($event)"
+          ></app-insights-feed>
+        }
+      </section>
+      <section aria-labelledby="runner-jobs-heading" class="border-t border-gray-100 pt-4">
+        <h3 id="runner-jobs-heading" class="text-sm font-semibold text-gray-700 mb-3">
+          Latest jobs
+        </h3>
+        @if (latestJobs?.state === 'loading') {
+          <p class="text-sm text-gray-500">Loading jobs...</p>
+        }
+        @if (latestJobs?.state === 'error') {
+          <p class="text-sm text-red-600">{{ latestJobs?.error }}</p>
+        }
+        @if (latestJobs?.state === 'success' && latestJobs?.data?.length === 0) {
+          <p class="text-sm text-gray-500">No jobs yet.</p>
+        }
+        @if (latestJobs?.data; as jobs) {
+          <ul class="space-y-2">
+            @for (job of jobs; track job) {
+              <li class="flex items-center justify-between gap-2 text-sm">
+                <div class="min-w-0">
+                  @if (job.web_url) {
+                    <a
+                      [href]="job.web_url"
+                      target="_blank"
+                      rel="noopener"
+                      class="text-blue-600 hover:underline truncate"
+                      >{{ job.name }}</a
+                    >
+                  } @else {
+                    <span class="truncate">{{ job.name }}</span>
+                  }
+                  <div class="text-xs text-gray-500">
+                    {{ job.branch || '—' }} · {{ job.created_at | relativeTime }}
+                  </div>
+                </div>
+                <app-status-badge [status]="job.status ?? ''"></app-status-badge>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+      @if (canAdmin) {
+        <section
+          aria-labelledby="runner-edit-heading"
+          class="border-t border-gray-100 pt-4 space-y-3"
+        >
+          <h3 id="runner-edit-heading" class="text-sm font-semibold text-gray-700">Manage</h3>
+          @if (writeBlockedReason) {
+            <p class="text-sm text-amber-700" role="note">{{ writeBlockedReason }}</p>
+          }
+          <app-inline-error
+            [message]="error?.message ?? null"
+            [linkLabel]="missingCredentials ? 'Open settings' : undefined"
+            [linkTo]="missingCredentials ? settingsLink : undefined"
+          ></app-inline-error>
+          <div>
+            <app-button
+              variant="secondary"
+              [disabled]="saving || writeBlockedReason !== null"
+              [attr.title]="writeBlockedReason"
+              (click)="onPause()"
+            >
+              {{ runner.paused ? 'Resume runner' : 'Pause runner' }}
+            </app-button>
+          </div>
+          <app-runner-edit-form
+            [runner]="runner"
+            [saving]="saving"
+            [disabled]="writeBlockedReason !== null"
+            (save)="onSave($event)"
+          ></app-runner-edit-form>
+        </section>
+      }
+    </div>
+  }
 </app-drawer>

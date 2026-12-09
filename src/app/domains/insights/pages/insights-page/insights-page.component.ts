@@ -1,5 +1,4 @@
-import { NgIf } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, of, switchMap } from 'rxjs';
 import { ApiError } from '../../../../core/api/api-error';
@@ -23,7 +22,6 @@ import { InsightsService } from '../../services/insights.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgIf,
     PageContainerComponent,
     ErrorStateComponent,
     InsightsFeedComponent,
@@ -38,7 +36,12 @@ export class InsightsPageComponent {
   private readonly permission: PermissionService;
   private readonly reload$ = new Subject<void>();
 
-  readonly query = signal<InsightQuery>({ status: 'open', types: [], severities: [], runner_ids: [] });
+  readonly query = signal<InsightQuery>({
+    status: 'open',
+    types: [],
+    severities: [],
+    runner_ids: [],
+  });
   readonly paging = signal<PageRequest>({ ...DEFAULT_PAGE });
   readonly data = signal<AsyncData<Page<InsightView>>>(asyncIdle());
   readonly runners = signal<FilterOption[]>([]);

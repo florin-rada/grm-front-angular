@@ -1,4 +1,4 @@
-import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,55 +24,68 @@ export interface TableColumn<T = unknown> {
   selector: 'app-data-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, NgIf, NgTemplateOutlet, EmptyStateComponent, SkeletonBlockComponent],
+  imports: [NgTemplateOutlet, EmptyStateComponent, SkeletonBlockComponent],
   template: `
     <div class="overflow-x-auto rounded-lg border border-gray-200">
       <table class="w-full text-sm text-left">
-        <caption *ngIf="caption" class="sr-only">
-          {{ caption }}
-        </caption>
+        @if (caption) {
+          <caption class="sr-only">
+            {{
+              caption
+            }}
+          </caption>
+        }
         <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
           <tr>
-            <th
-              *ngFor="let col of columns; trackBy: trackColumn"
-              scope="col"
-              [style.width]="col.width"
-              class="px-4 py-3 font-medium"
-            >
-              {{ col.header }}
-            </th>
+            @for (col of columns; track col.field) {
+              <th scope="col" [style.width]="col.width" class="px-4 py-3 font-medium">
+                {{ col.header }}
+              </th>
+            }
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100 bg-white">
-          <ng-container *ngIf="loading">
-            <tr *ngFor="let i of skeletonRows; trackBy: trackIndex" class="animate-pulse">
-              <td *ngFor="let col of columns; trackBy: trackColumn" class="px-4 py-3">
-                <app-skeleton-block height="1rem"></app-skeleton-block>
+          @if (loading) {
+            @for (i of skeletonRows; track $index) {
+              <tr class="animate-pulse">
+                @for (col of columns; track col.field) {
+                  <td class="px-4 py-3">
+                    <app-skeleton-block height="1rem"></app-skeleton-block>
+                  </td>
+                }
+              </tr>
+            }
+          }
+
+          @if (!loading && data.length === 0) {
+            <tr>
+              <td [colSpan]="columns.length" class="px-4 py-8">
+                <app-empty-state [message]="emptyMessage"></app-empty-state>
               </td>
             </tr>
-          </ng-container>
+          }
 
-          <tr *ngIf="!loading && data.length === 0">
-            <td [colSpan]="columns.length" class="px-4 py-8">
-              <app-empty-state [message]="emptyMessage"></app-empty-state>
-            </td>
-          </tr>
-
-          <tr
-            *ngFor="let row of data; trackBy: trackRow"
-            class="hover:bg-gray-50 transition-colors"
-            [class.cursor-pointer]="rowClickable"
-            [attr.tabindex]="rowClickable ? 0 : null"
-            (click)="onRow(row)"
-            (keydown.enter)="onRowKey($event, row)"
-          >
-            <td *ngFor="let col of columns; trackBy: trackColumn" class="px-4 py-3 text-gray-700">
-              <ng-container *ngIf="templateFor(col.field) as tpl; else plain">
-                <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row }"></ng-container>
-              </ng-container>
-              <ng-template #plain>{{ cellText(row, col) }}</ng-template>
-            </td>
-          </tr>
+          @for (row of data; track trackRow(row)) {
+            <tr
+              class="hover:bg-gray-50 transition-colors"
+              [class.cursor-pointer]="rowClickable"
+              [attr.tabindex]="rowClickable ? 0 : null"
+              (click)="onRow(row)"
+              (keydown.enter)="onRowKey($event, row)"
+            >
+              @for (col of columns; track col.field) {
+                <td class="px-4 py-3 text-gray-700">
+                  @if (templateFor(col.field); as tpl) {
+                    <ng-container
+                      *ngTemplateOutlet="tpl; context: { $implicit: row }"
+                    ></ng-container>
+                  } @else {
+                    {{ cellText(row, col) }}
+                  }
+                </td>
+              }
+            </tr>
+          }
         </tbody>
       </table>
     </div>
@@ -92,16 +105,14 @@ export class DataTableComponent {
 
   readonly skeletonRows = Array(5).fill(0);
 
-  trackColumn = (_: number, col: TableColumn<any>) => col.field; // eslint-disable-line @typescript-eslint/no-explicit-any
-  trackIndex = (i: number) => i;
-  trackRow = (_: number, item: unknown): unknown =>
-    (item as Record<string, unknown>)[this.idField];
+  trackRow = (item: unknown): unknown => (item as Record<string, unknown>)[this.idField];
 
   templateFor(field: string): TemplateRef<{ $implicit: unknown }> | null {
     return this.cellTemplates?.find((t) => t.field === field)?.template ?? null;
   }
 
-  cellText(row: unknown, col: TableColumn<any>): unknown { // eslint-disable-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- column row type is erased at the template boundary
+  cellText(row: unknown, col: TableColumn<any>): unknown {
     if (col.cell) return col.cell(row);
     return (row as Record<string, unknown>)[col.field];
   }

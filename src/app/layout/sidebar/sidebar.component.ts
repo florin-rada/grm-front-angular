@@ -1,11 +1,5 @@
-import { NgClass, NgFor, NgIf } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Output,
-  signal,
-} from '@angular/core';
+import { NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component, EventEmitter, Output, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { APP_PATHS } from '../../core/config/app-paths';
 
@@ -19,7 +13,7 @@ interface NavItem {
   selector: 'app-sidebar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, NgFor, NgIf, RouterLink, RouterLinkActive],
+  imports: [NgClass, RouterLink, RouterLinkActive],
   templateUrl: './sidebar.component.html',
 })
 export class SidebarComponent {
@@ -39,7 +33,6 @@ export class SidebarComponent {
     { label: 'Teams', route: APP_PATHS.teams, icon: '👥' },
   ];
 
-  trackByRoute = (_: number, item: NavItem) => item.route;
 
   toggleCollapsed(): void {
     this.collapsed.update((c) => !c);

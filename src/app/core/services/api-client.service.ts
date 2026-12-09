@@ -1,5 +1,5 @@
 import { HttpClient, HttpContext, HttpParams, HttpResponse } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { Page } from '../api/api.types';
 import { APP_CONFIG, AppConfig } from '../tokens/app-config.token';
@@ -28,10 +28,8 @@ interface ListEnvelope<T> {
  */
 @Injectable({ providedIn: 'root' })
 export class ApiClientService {
-  constructor(
-    private readonly http: HttpClient,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
-  ) {}
+  private readonly http = inject(HttpClient);
+  private readonly config: AppConfig = inject(APP_CONFIG);
 
   url(path: string, params?: QueryParams): string {
     const query = this.toHttpParams(params).toString();

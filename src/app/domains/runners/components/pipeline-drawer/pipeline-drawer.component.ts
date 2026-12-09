@@ -1,4 +1,3 @@
-import { NgFor, NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { PipelineDetail } from '../../../../core/api/api.types';
 import { AsyncData } from '../../../../shared/models/loading-state.model';
@@ -10,7 +9,7 @@ import { DrawerComponent } from '../../../../shared/ui/drawers/drawer.component'
   selector: 'app-pipeline-drawer',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, NgFor, DrawerComponent, StatusBadgeComponent, DurationPipe],
+  imports: [DrawerComponent, StatusBadgeComponent, DurationPipe],
   templateUrl: './pipeline-drawer.component.html',
 })
 export class PipelineDrawerComponent {

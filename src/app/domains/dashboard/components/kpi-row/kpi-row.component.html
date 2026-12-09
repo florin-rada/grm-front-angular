@@ -1,14 +1,13 @@
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-  <ng-container *ngIf="loading || !kpis; else items">
-    <app-kpi-card
-      *ngFor="let i of placeholders; trackBy: trackByIndex"
-      title="…"
-      [loading]="true"
-    ></app-kpi-card>
-  </ng-container>
-  <ng-template #items>
-    <div *ngFor="let k of kpis; trackBy: trackByLabel" [class]="toneClass(k)">
-      <app-kpi-card [title]="k.label" [value]="k.value"></app-kpi-card>
-    </div>
-  </ng-template>
+  @if (loading || !kpis) {
+    @for (i of placeholders; track $index) {
+      <app-kpi-card title="…" [loading]="true"></app-kpi-card>
+    }
+  } @else {
+    @for (k of kpis; track k.label) {
+      <div [class]="toneClass(k)">
+        <app-kpi-card [title]="k.label" [value]="k.value"></app-kpi-card>
+      </div>
+    }
+  }
 </div>

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { NgFor } from '@angular/common';
+
 import { FilterOption } from '../../../../shared/models/filter.model';
 import { RunnerListFilter, RunnerStatusFilter } from '../../models/runner.model';
 
@@ -9,7 +9,6 @@ const STATUSES: RunnerStatusFilter[] = ['online', 'offline', 'stale', 'never_con
   selector: 'app-runner-filters',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor],
   templateUrl: './runner-filters.component.html',
 })
 export class RunnerFiltersComponent {

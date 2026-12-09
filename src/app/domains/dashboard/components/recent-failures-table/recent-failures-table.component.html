@@ -10,27 +10,28 @@
     emptyMessage="No recent failures."
   >
     <ng-template appTableCell="runner_id" let-row>
-      <a
-        *ngIf="row.runner_id !== undefined; else none"
-        [routerLink]="runnerLink(row.runner_id)"
-        class="text-blue-600 hover:underline"
-      >
-        Runner #{{ row.runner_id }}
-      </a>
-      <ng-template #none>â€”</ng-template>
+      @if (row.runner_id !== undefined) {
+        <a [routerLink]="runnerLink(row.runner_id)" class="text-blue-600 hover:underline">
+          Runner #{{ row.runner_id }}
+        </a>
+      } @else {
+        —
+      }
     </ng-template>
     <ng-template appTableCell="finished_at" let-row>{{ row.finished_at | relativeTime }}</ng-template>
     <ng-template appTableCell="web_url" let-row>
-      <a
-        *ngIf="row.web_url; else none"
-        [href]="row.web_url"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-blue-600 hover:underline"
-      >
-        Open in GitLab
-      </a>
-      <ng-template #none>â€”</ng-template>
+      @if (row.web_url) {
+        <a
+          [href]="row.web_url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-blue-600 hover:underline"
+        >
+          Open in GitLab
+        </a>
+      } @else {
+        —
+      }
     </ng-template>
   </app-data-table>
 </div>
