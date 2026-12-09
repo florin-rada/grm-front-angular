@@ -1,20 +1,37 @@
 <app-page-container pageTitle="Teams">
-  <app-page-spinner *ngIf="teamsData.state === 'loading'"></app-page-spinner>
-
-  <app-error-state
-    *ngIf="teamsData.state === 'error'"
-    [message]="teamsData.error ?? 'Failed to load teams'"
-    (retry)="loadTeams()"
-  ></app-error-state>
-
-  <div
-    *ngIf="teamsData.state === 'success'"
-    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-  >
-    <app-kpi-card
-      *ngFor="let team of teamsData.data; trackBy: trackById"
-      [title]="team.name"
-      [value]="team.runnerCount + ' runners'"
-    ></app-kpi-card>
+  <div class="flex justify-end mb-4">
+    <app-button (click)="openCreate()">New team</app-button>
   </div>
+
+  @if (data().state === 'error') {
+    <app-error-state [message]="data().error ?? 'Failed to load teams'" (retry)="load()"></app-error-state>
+  } @else {
+    <app-team-list
+      [teams]="data().data?.items ?? []"
+      [loading]="data().state === 'loading' || data().state === 'idle'"
+      (selected)="open($event)"
+    ></app-team-list>
+    @if (data().data; as page) {
+      <app-pagination
+        [total]="page.total"
+        [page]="paging().page"
+        [pageSize]="paging().per_page"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      ></app-pagination>
+    }
+  }
+
+  <app-modal title="New team" [open]="creating()" (closed)="closeCreate()">
+    @if (creating()) {
+      <app-team-form
+        submitLabel="Create team"
+        [value]="null"
+        [busy]="saving()"
+        [error]="formError()"
+        (submitted)="create($event)"
+        (cancelled)="closeCreate()"
+      ></app-team-form>
+    }
+  </app-modal>
 </app-page-container>

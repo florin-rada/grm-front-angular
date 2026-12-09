@@ -1,0 +1,115 @@
+<app-page-container>
+  <a [routerLink]="appPaths.teams" class="text-sm text-blue-700 hover:underline">&larr; All teams</a>
+
+  @if (team().state === 'error') {
+    <app-error-state [message]="team().error ?? 'Failed to load team'" (retry)="reloadTeam()"></app-error-state>
+  } @else if (teamInfo(); as t) {
+    <div class="flex flex-wrap items-start justify-between gap-4 mt-3 mb-6">
+      <div>
+        <h1 class="text-xl font-semibold text-gray-900">
+          {{ t.name }}
+          @if (t.is_personal) {
+            <span class="ml-2 px-2 py-0.5 rounded-full text-xs font-medium text-gray-600 bg-gray-100">Personal</span>
+          }
+        </h1>
+        @if (t.description) {
+          <p class="mt-1 text-sm text-gray-600">{{ t.description }}</p>
+        }
+        <p class="mt-1 text-xs text-gray-500">Your role: {{ role() }}</p>
+      </div>
+      <div class="flex gap-2">
+        @if (canEdit()) {
+          <app-button variant="secondary" (click)="openEdit()">Edit</app-button>
+        }
+        @if (canDelete()) {
+          <app-button variant="danger" (click)="askDelete()">Delete team</app-button>
+        }
+      </div>
+    </div>
+
+    <app-tabs [tabs]="tabs" [active]="tab()" (activeChange)="onTab($event)"></app-tabs>
+
+    <div class="mt-4 space-y-4">
+      @if (tab() === 'members') {
+        @if (canAddMembers()) {
+          <app-add-member-form [busy]="addBusy()" [error]="addError()" (added)="addMember($event)"></app-add-member-form>
+        }
+        @if (members().state === 'error') {
+          <app-error-state [message]="members().error ?? 'Failed to load members'" (retry)="reloadMembers()"></app-error-state>
+        } @else {
+          <app-members-table
+            [members]="members().data?.items ?? []"
+            [loading]="members().state !== 'success'"
+            [callerRole]="role() ?? 'member'"
+            [callerUserId]="callerUserId()"
+            [busyUserId]="busyUserId()"
+            (roleChanged)="onRoleChange($event)"
+            (removed)="onRemoveMember($event)"
+          ></app-members-table>
+          @if (members().data; as page) {
+            <app-pagination
+              [total]="page.total"
+              [page]="membersPaging().page"
+              [pageSize]="membersPaging().per_page"
+              (pageChange)="onMembersPage($event)"
+              (pageSizeChange)="onMembersPageSize($event)"
+            ></app-pagination>
+          }
+        }
+      } @else {
+        @if (canManageRunners()) {
+          <app-assign-runner-form
+            [options]="runnerOptions()"
+            [busy]="assignBusy()"
+            [error]="assignError()"
+            (assigned)="assign($event)"
+          ></app-assign-runner-form>
+        }
+        @if (runners().state === 'error') {
+          <app-error-state [message]="runners().error ?? 'Failed to load runners'" (retry)="reloadRunners()"></app-error-state>
+        } @else {
+          <app-team-runners-table
+            [runners]="runners().data?.items ?? []"
+            [loading]="runners().state !== 'success'"
+            [canManage]="canManageRunners()"
+            (sharingToggled)="toggleSharing($event)"
+            (unassigned)="onUnassign($event)"
+          ></app-team-runners-table>
+          @if (runners().data; as page) {
+            <app-pagination
+              [total]="page.total"
+              [page]="runnersPaging().page"
+              [pageSize]="runnersPaging().per_page"
+              (pageChange)="onRunnersPage($event)"
+              (pageSizeChange)="onRunnersPageSize($event)"
+            ></app-pagination>
+          }
+        }
+      }
+    </div>
+
+    <app-modal title="Edit team" [open]="editing()" (closed)="closeEdit()">
+      @if (editing()) {
+        <app-team-form
+          [value]="editValue()"
+          [busy]="saving()"
+          [error]="editError()"
+          (submitted)="saveEdit($event)"
+          (cancelled)="closeEdit()"
+        ></app-team-form>
+      }
+    </app-modal>
+  } @else {
+    <p class="mt-6 text-sm text-gray-500">Loading team...</p>
+  }
+
+  <app-confirm-dialog
+    [open]="pending() !== null"
+    [title]="confirmTitle()"
+    [message]="confirmMessage()"
+    [confirmLabel]="confirmLabel()"
+    [busy]="confirmBusy()"
+    (confirmed)="confirm()"
+    (cancelled)="cancelConfirm()"
+  ></app-confirm-dialog>
+</app-page-container>
