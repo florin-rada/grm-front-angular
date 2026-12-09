@@ -16,10 +16,12 @@ import {
   asyncSuccess,
   asyncError,
 } from '../../../../shared/models/loading-state.model';
-import { PaginatedResponse } from '../../../../shared/models/pagination.model';
-import { PaginationParams } from '../../../../shared/models/pagination.model';
 import { NotificationService } from '../../../../core/services/notification.service';
-import { RunnersService } from '../../services/runners.service';
+import {
+  PaginatedResponse,
+  PaginationParams,
+  RunnersService,
+} from '../../services/runners.service';
 import { RunnerInsightsService } from '../../services/runner-insights.service';
 import { Runner, RunnerFilter } from '../../models/runner.model';
 import { Insight } from '../../../insights/models/insight.model';

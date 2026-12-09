@@ -2,7 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
 import { CostCalculationService } from '../../../shared/services/cost-calculation.service';
-import { PaginationParams, PaginatedResponse } from '../../../shared/models/pagination.model';
 import { Runner, RunnerFilter } from '../models/runner.model';
 
 const now = Date.now();
@@ -92,4 +91,17 @@ export class RunnersService {
     if (runner) runner.team = team;
     return of(undefined).pipe(delay(300));
   }
+}
+
+// Temporary local types; replaced by Page<T>/PageRequest when this domain is migrated.
+export interface PaginationParams {
+  page: number;
+  pageSize: number;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
