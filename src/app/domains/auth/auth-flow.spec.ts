@@ -12,7 +12,7 @@ function setup(query: Record<string, string>, auth: Partial<Record<keyof AuthSer
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: AuthService, useValue: { consumeReturnUrl: () => '/costs', ...auth } },
+      { provide: AuthService, useValue: { consumeReturnUrl: () => '/costs', rememberReturnUrl: () => undefined, ...auth } },
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
     ],
   });
@@ -35,6 +35,20 @@ describe('LoginPage', () => {
     await f.whenStable();
     expect(f.nativeElement.querySelector('[role=alert]').textContent).toContain(
       'Your GitLab email already belongs to another account. Sign in with that account instead.');
+  });
+
+  it('remembers the returnUrl for every sign-in path and clears it when absent', async () => {
+    const rememberReturnUrl = vi.fn();
+    setup({ returnUrl: '/costs' }, { rememberReturnUrl });
+    TestBed.createComponent(LoginPageComponent);
+    expect(rememberReturnUrl).toHaveBeenCalledWith('/costs');
+  });
+
+  it('passes null to rememberReturnUrl when there is no returnUrl', () => {
+    const rememberReturnUrl = vi.fn();
+    setup({}, { rememberReturnUrl });
+    TestBed.createComponent(LoginPageComponent);
+    expect(rememberReturnUrl).toHaveBeenCalledWith(null);
   });
 
   async function submit(auth: Observable<void>) {
@@ -110,19 +124,19 @@ describe('RegisterPage', () => {
 
 describe('CallbackPage', () => {
   it('refreshes the session and navigates to the return url', async () => {
-    const refreshSession = vi.fn().mockReturnValue(of(true));
-    const router = setup({}, { refreshSession });
+    const completeLogin = vi.fn().mockReturnValue(of(true));
+    const router = setup({}, { completeLogin });
     const f = TestBed.createComponent(CallbackPageComponent);
     await f.whenStable();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/costs');
   });
 
   it('login_error shows the message and skips the session refresh', async () => {
-    const refreshSession = vi.fn();
-    setup({ login_error: 'invalid_state' }, { refreshSession });
+    const completeLogin = vi.fn();
+    setup({ login_error: 'invalid_state' }, { completeLogin });
     const f = TestBed.createComponent(CallbackPageComponent);
     await f.whenStable();
-    expect(refreshSession).not.toHaveBeenCalled();
+    expect(completeLogin).not.toHaveBeenCalled();
     expect(f.nativeElement.querySelector('[role=alert]').textContent).toContain(
       'The sign-in took too long or the link was reused. Please try again.');
   });

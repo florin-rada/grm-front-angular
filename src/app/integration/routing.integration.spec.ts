@@ -26,6 +26,22 @@ describe('routing integration', () => {
     expect(TestBed.inject(Router).url).toBe('/auth/login?returnUrl=%2Fcosts');
   });
 
+  it('GitLab callback loads /me and /teams before landing on the return url', async () => {
+    const harness = await boot();
+    sessionStorage.setItem('grm.returnUrl', '/teams');
+    const nav = harness.navigateByUrl('/auth/callback');
+    const seen: string[] = [];
+    await serve(http, {
+      '/me': () => (seen.push('/me'), one(ME)),
+      '/teams': (req) => (seen.push(`/teams per_page=${req.request.params.get('per_page')}`), list([team(2, 'admin')])),
+    }, nav);
+    await nav;
+    await serve(http, { '/teams': () => list([team(2, 'admin')]) }, tick(50));
+    expect(TestBed.inject(Router).url).toBe('/teams');
+    // membership (per_page=100) is loaded by the session step, before the page's own list request
+    expect(seen.slice(0, 2)).toEqual(['/me', '/teams per_page=100']);
+  });
+
   it('/teams/7 as a member of team 2 only redirects to /teams', async () => {
     const harness = await boot();
     const nav = harness.navigateByUrl('/teams/7');

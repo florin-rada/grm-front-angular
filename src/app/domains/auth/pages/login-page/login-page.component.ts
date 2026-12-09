@@ -31,13 +31,11 @@ export class LoginPageComponent {
     const q = route.snapshot.queryParamMap;
     this.error.set(loginErrorMessage(q.get('login_error')));
     this.registered = q.get('registered') === '1';
-    this.returnUrl = q.get('returnUrl') ?? undefined;
+    this.auth.rememberReturnUrl(q.get('returnUrl'));
   }
 
-  private readonly returnUrl?: string;
-
   loginWithGitlab(): void {
-    this.auth.loginWithGitlab(this.returnUrl);
+    this.auth.loginWithGitlab();
   }
 
   submit(): void {

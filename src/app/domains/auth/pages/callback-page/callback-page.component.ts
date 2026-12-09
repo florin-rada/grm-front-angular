@@ -5,7 +5,7 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { PageSpinnerComponent } from '../../../../shared/ui/loaders/page-spinner.component';
 import { loginErrorMessage } from '../../models/login-errors';
 
-/** Landing page for `GITLAB_POST_LOGIN_REDIRECT`: reads `login_error` or loads the session. */
+/** Landing page for `GITLAB_POST_LOGIN_REDIRECT`: reads `login_error` or establishes the session and team membership. */
 @Component({
   selector: 'app-callback-page',
   standalone: true,
@@ -28,7 +28,7 @@ export class CallbackPageComponent implements OnInit {
       this.errorText.set(failure);
       return;
     }
-    this.auth.refreshSession().subscribe({
+    this.auth.completeLogin().subscribe({
       next: (ok) => {
         if (ok) void this.router.navigateByUrl(this.auth.consumeReturnUrl());
         else this.errorText.set('Sign-in failed. Please try again.');

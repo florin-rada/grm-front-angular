@@ -116,6 +116,29 @@ describe('AuthService', () => {
     expect(store.user()?.id).toBe(1);
   });
 
+  it('rememberReturnUrl stores a path and clears a stale one when absent', () => {
+    auth.rememberReturnUrl('/costs');
+    expect(sessionStorage.getItem('grm.returnUrl')).toBe('/costs');
+    auth.rememberReturnUrl(null);
+    expect(sessionStorage.getItem('grm.returnUrl')).toBeNull();
+  });
+
+  it('a /me 500 leaves the session unchecked so the next ensureSession retries', () => {
+    auth.ensureSession().subscribe({ error: () => undefined });
+    http.expectOne('/api/v1/me').flush({}, { status: 500, statusText: 'Err' });
+    expect(store.checked()).toBe(false);
+    auth.ensureSession().subscribe();
+    http.expectOne('/api/v1/me').flush(ME);
+    flushTeams();
+    expect(store.isAuthenticated()).toBe(true);
+  });
+
+  it('completeLogin loads membership', () => {
+    auth.completeLogin().subscribe();
+    http.expectOne('/api/v1/me').flush(ME);
+    flushTeams();
+  });
+
   it('consumeReturnUrl rejects protocol-relative URLs', () => {
     sessionStorage.setItem('grm.returnUrl', '//evil.com');
     expect(auth.consumeReturnUrl()).toBe('/dashboard');

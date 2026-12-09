@@ -30,11 +30,12 @@ export class AuthService {
       catchError((err: { status?: number }) => {
         if (err?.status === 401) {
           this.store.clear();
+          this.store.markChecked();
           return of(false);
         }
+        // Network/5xx: leave the session unchecked so the next navigation retries /me.
         return throwError(() => err);
       }),
-      finalize(() => this.store.markChecked()),
     );
   }
 
@@ -42,6 +43,10 @@ export class AuthService {
    * Reads the session and, when signed in, loads team membership: permissions derive from it,
    * so it must be known before any page renders. A membership failure never blocks sign-in.
    */
+  completeLogin(): Observable<boolean> {
+    return this.establishSession();
+  }
+
   private establishSession(): Observable<boolean> {
     return this.refreshSession().pipe(
       switchMap((ok) =>
@@ -50,8 +55,13 @@ export class AuthService {
     );
   }
 
-  loginWithGitlab(returnUrl?: string): void {
+  /** Remembers where to go after sign-in; with no url it clears any stale value. */
+  rememberReturnUrl(returnUrl?: string | null): void {
     if (returnUrl) sessionStorage.setItem(RETURN_URL_KEY, returnUrl);
+    else sessionStorage.removeItem(RETURN_URL_KEY);
+  }
+
+  loginWithGitlab(): void {
     window.location.assign(this.api.url('/auth/gitlab/login'));
   }
 
