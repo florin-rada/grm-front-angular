@@ -1,8 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, shareReplay } from 'rxjs';
-import { ApiClientService } from '../../core/services/api-client.service';
-import { Project, RunnerView, TeamSummary } from '../../core/api/api.types';
+import { EMPTY, Observable, expand, map, reduce, shareReplay } from 'rxjs';
+import { ApiClientService, QueryParams } from '../../core/services/api-client.service';
+import { Page, Project, RunnerView, TeamSummary } from '../../core/api/api.types';
 import { FilterOption } from '../models/filter.model';
+
+const PER_PAGE = 100;
 
 @Injectable({ providedIn: 'root' })
 export class FilterOptionsService {
@@ -13,9 +15,9 @@ export class FilterOptionsService {
   private tags$?: Observable<FilterOption[]>;
 
   teams(): Observable<FilterOption[]> {
-    this.teams$ ??= this.api.getPage<TeamSummary>('/teams', { per_page: 100 }).pipe(
-      map((p) =>
-        p.items
+    this.teams$ ??= this.allPages<TeamSummary>('/teams').pipe(
+      map((items) =>
+        items
           .filter((t) => t.team?.id !== undefined)
           .map((t) => ({ value: t.team!.id as number, label: t.team!.name ?? `Team #${t.team!.id}` })),
       ),
@@ -68,19 +70,23 @@ export class FilterOptionsService {
     this.runners$.clear();
   }
 
+  /** Fetches every page of a list endpoint (the options must not be truncated at one page). */
+  private allPages<T>(path: string, params: QueryParams = {}): Observable<T[]> {
+    const fetch = (page: number): Observable<Page<T>> =>
+      this.api.getPage<T>(path, { ...params, per_page: PER_PAGE, page });
+    return fetch(1).pipe(
+      expand((p) => (p.items.length > 0 && p.page * p.per_page < p.total ? fetch(p.page + 1) : EMPTY)),
+      reduce((all, p) => all.concat(p.items), [] as T[]),
+    );
+  }
+
   private runnerList(teamId?: number): Observable<RunnerView[]> {
     const key = teamId ?? 'all';
     let obs = this.runners$.get(key);
     if (!obs) {
-      obs = this.api
-        .getPage<RunnerView>('/runners', {
-          per_page: 100,
-          team_id: teamId,
-        })
-        .pipe(
-          map((p) => p.items),
-          shareReplay({ bufferSize: 1, refCount: false }),
-        );
+      obs = this.allPages<RunnerView>('/runners', { team_id: teamId }).pipe(
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
       this.runners$.set(key, obs);
     }
     return obs;

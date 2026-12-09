@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { ButtonComponent } from '../buttons/button.component';
 import { ModalComponent } from './modal.component';
 
@@ -15,7 +15,7 @@ import { ModalComponent } from './modal.component';
         <app-button
           [variant]="danger ? 'danger' : 'primary'"
           [loading]="busy"
-          (click)="confirmed.emit()"
+          (click)="onConfirm()"
         >
           {{ confirmLabel }}
         </app-button>
@@ -23,7 +23,7 @@ import { ModalComponent } from './modal.component';
     </app-modal>
   `,
 })
-export class ConfirmDialogComponent {
+export class ConfirmDialogComponent implements OnChanges {
   @Input() open = false;
   @Input() title = '';
   @Input() message = '';
@@ -32,6 +32,19 @@ export class ConfirmDialogComponent {
   @Input() busy = false;
   @Output() confirmed = new EventEmitter<void>();
   @Output() cancelled = new EventEmitter<void>();
+
+  private fired = false;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['open'] || changes['busy']) this.fired = false;
+  }
+
+  /** Ignores confirms while busy and collapses a double click into one emit. */
+  onConfirm(): void {
+    if (this.busy || this.fired) return;
+    this.fired = true;
+    this.confirmed.emit();
+  }
 
   onCancel(): void {
     if (!this.busy) this.cancelled.emit();

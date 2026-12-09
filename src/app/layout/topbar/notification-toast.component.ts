@@ -31,8 +31,30 @@ export class NotificationToastComponent {
       .pipe(takeUntilDestroyed())
       .subscribe((notification) => {
         this.toasts.update((list) => [...list, notification]);
-        setTimeout(() => this.dismiss(notification.id), notification.duration);
+        this.schedule(notification);
       });
+  }
+
+  private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  private schedule(toast: AppNotification): void {
+    this.clearTimer(toast.id);
+    this.timers.set(toast.id, setTimeout(() => this.dismiss(toast.id), toast.duration));
+  }
+
+  private clearTimer(id: string): void {
+    const t = this.timers.get(id);
+    if (t !== undefined) clearTimeout(t);
+    this.timers.delete(id);
+  }
+
+  /** Hover or focus keeps a toast on screen; leaving restarts its timer. */
+  pause(toast: AppNotification): void {
+    this.clearTimer(toast.id);
+  }
+
+  resume(toast: AppNotification): void {
+    if (this.toasts().some((t) => t.id === toast.id)) this.schedule(toast);
   }
 
   role(toast: AppNotification): 'alert' | 'status' {
@@ -49,6 +71,7 @@ export class NotificationToastComponent {
   }
 
   dismiss(id: string): void {
+    this.clearTimer(id);
     this.toasts.update((list) => list.filter((t) => t.id !== id));
   }
 }

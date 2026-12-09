@@ -29,6 +29,7 @@ import {
       role="dialog"
       aria-modal="true"
       [attr.aria-hidden]="open ? null : 'true'"
+      [attr.inert]="open ? null : ''"
       [attr.aria-label]="title"
       class="fixed right-0 top-0 h-full w-96 focus:outline-none bg-white shadow-2xl z-50 flex flex-col transition-transform duration-300"
       [ngClass]="open ? 'translate-x-0' : 'translate-x-full'"

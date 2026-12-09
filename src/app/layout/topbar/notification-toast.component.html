@@ -4,6 +4,10 @@
       class="pointer-events-auto rounded-lg px-4 py-3 shadow-lg text-sm flex items-start justify-between gap-3 animate-in"
       [ngClass]="colorMap[toast.type]"
       [attr.role]="role(toast)"
+      (mouseenter)="pause(toast)"
+      (mouseleave)="resume(toast)"
+      (focusin)="pause(toast)"
+      (focusout)="resume(toast)"
     >
       <span>
         {{ toast.message }}
