@@ -1,0 +1,36 @@
+<div class="bg-white border rounded-xl p-4">
+  <h3 class="text-sm font-semibold text-gray-700 mb-3">Recent failures</h3>
+  <app-data-table
+    idField="id"
+    [columns]="columns"
+    [data]="jobs ?? []"
+    [loading]="loading"
+    [rowClickable]="false"
+    caption="Recent failed jobs"
+    emptyMessage="No recent failures."
+  >
+    <ng-template appTableCell="runner_id" let-row>
+      <a
+        *ngIf="row.runner_id !== undefined; else none"
+        [routerLink]="runnerLink(row.runner_id)"
+        class="text-blue-600 hover:underline"
+      >
+        Runner #{{ row.runner_id }}
+      </a>
+      <ng-template #none>—</ng-template>
+    </ng-template>
+    <ng-template appTableCell="finished_at" let-row>{{ row.finished_at | relativeTime }}</ng-template>
+    <ng-template appTableCell="web_url" let-row>
+      <a
+        *ngIf="row.web_url; else none"
+        [href]="row.web_url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-blue-600 hover:underline"
+      >
+        Open in GitLab
+      </a>
+      <ng-template #none>—</ng-template>
+    </ng-template>
+  </app-data-table>
+</div>

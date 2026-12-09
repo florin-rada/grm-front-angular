@@ -1,25 +1,18 @@
-import { ChartSeries, ChartDataPoint } from '../../../shared/models/chart.model';
-import { InsightView } from '../../insights';
-
-export interface KpiSummary {
-  totalRunners: number;
-  activeRunners: number;
-  totalCostMtd: number;
-  avgJobDurationSeconds: number;
+export interface DashboardScope {
+  team_ids: number[];
+  runner_ids: number[];
+  tags: string[];
 }
 
-export interface TopOffender {
-  runnerId: string;
-  runnerName: string;
-  cost: number;
-  jobCount: number;
-  team: string;
+export interface KpiItem {
+  label: string;
+  value: string;
+  tone?: 'neutral' | 'good' | 'bad';
 }
 
-export interface DashboardData {
-  kpis: KpiSummary;
-  costTrend: ChartSeries[];
-  topOffenders: TopOffender[];
-  costByTeam: ChartDataPoint[];
-  insights: InsightView[];
-}
+export type OffenderTab =
+  | 'cost-runners'
+  | 'cost-projects'
+  | 'cost-jobs'
+  | 'failing-runners'
+  | 'failing-projects';

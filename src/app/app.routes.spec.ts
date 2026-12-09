@@ -5,6 +5,9 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { RouterOutlet } from '@angular/router';
 import { describe, it, expect, vi } from 'vitest';
 import { of } from 'rxjs';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { APP_CONFIG } from './core/tokens/app-config.token';
 
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
@@ -35,6 +38,9 @@ describe('App Routes', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_CONFIG, useValue: { apiBaseUrl: '/api/v1' } },
         {
           provide: AuthService,
           useValue: buildMockAuthService(isAuthenticated),

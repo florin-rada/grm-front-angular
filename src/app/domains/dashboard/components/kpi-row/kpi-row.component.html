@@ -1,22 +1,14 @@
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-  <app-kpi-card
-    title="Total Runners"
-    [value]="kpis?.totalRunners ?? null"
-    [loading]="loading"
-  ></app-kpi-card>
-  <app-kpi-card
-    title="Active Runners"
-    [value]="kpis?.activeRunners ?? null"
-    [loading]="loading"
-  ></app-kpi-card>
-  <app-kpi-card
-    title="Cost MTD"
-    [value]="(kpis?.totalCostMtd != null ? { currency: 'USD', amount: kpis!.totalCostMtd.toFixed(2) } : null) | money"
-    [loading]="loading"
-  ></app-kpi-card>
-  <app-kpi-card
-    title="Avg Job Duration"
-    [value]="kpis?.avgJobDurationSeconds | duration"
-    [loading]="loading"
-  ></app-kpi-card>
+  <ng-container *ngIf="loading || !kpis; else items">
+    <app-kpi-card
+      *ngFor="let i of placeholders; trackBy: trackByIndex"
+      title="…"
+      [loading]="true"
+    ></app-kpi-card>
+  </ng-container>
+  <ng-template #items>
+    <div *ngFor="let k of kpis; trackBy: trackByLabel" [class]="toneClass(k)">
+      <app-kpi-card [title]="k.label" [value]="k.value"></app-kpi-card>
+    </div>
+  </ng-template>
 </div>

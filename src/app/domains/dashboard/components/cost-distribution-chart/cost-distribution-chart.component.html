@@ -1,7 +1,18 @@
 <div class="bg-white border rounded-xl p-4">
-  <h3 class="text-sm font-semibold text-gray-700 mb-3">Cost by Team</h3>
-  <app-pie-chart
-    [data]="data"
-    [loading]="loading"
-  ></app-pie-chart>
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="text-sm font-semibold text-gray-700">Cost by runner</h3>
+    <label *ngIf="currencies.length > 1" class="flex items-center gap-2 text-xs text-gray-600">
+      Currency
+      <select
+        class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+        aria-label="Currency for cost distribution"
+        (change)="currencyChange.emit($any($event.target).value)"
+      >
+        <option *ngFor="let c of currencies; trackBy: trackByValue" [value]="c" [selected]="c === currency">
+          {{ c }}
+        </option>
+      </select>
+    </label>
+  </div>
+  <app-pie-chart [data]="data" [loading]="loading"></app-pie-chart>
 </div>

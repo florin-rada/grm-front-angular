@@ -1,19 +1,131 @@
 <app-page-container pageTitle="Dashboard">
-  <app-page-spinner *ngIf="dashboardData.state === 'loading'"></app-page-spinner>
-  <app-error-state
-    *ngIf="dashboardData.state === 'error'"
-    [message]="dashboardData.error ?? ''"
-    (retry)="loadData()"
-  ></app-error-state>
-  <ng-container *ngIf="dashboardData.state === 'success'">
-    <app-kpi-row [kpis]="dashboardData.data!.kpis"></app-kpi-row>
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-      <app-cost-trend-chart [data]="dashboardData.data!.costTrend"></app-cost-trend-chart>
-      <app-cost-distribution-chart [data]="dashboardData.data!.costByTeam"></app-cost-distribution-chart>
+  <div class="flex flex-wrap items-end gap-4 bg-white border border-gray-200 rounded-xl p-4 mb-6">
+    <app-time-window-filter
+      [from]="filter().from"
+      [to]="filter().to"
+      [bucket]="filter().bucket"
+      [error]="filterError()"
+      (preset)="onPreset($event)"
+      (rangeChange)="onRange($event)"
+      (bucketChange)="onBucket($event)"
+    ></app-time-window-filter>
+
+    <label class="flex flex-col text-xs text-gray-600">
+      Team
+      <select
+        class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+        aria-label="Team"
+        (change)="onTeamSelect($any($event.target).value)"
+      >
+        <option value="" [selected]="teamId() === null">All teams</option>
+        @for (t of teamOptions(); track t.value) {
+          <option [value]="t.value" [selected]="t.value === teamId()">{{ t.label }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (noRunners()) {
+    <div class="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+      No runners yet.
+      <a [routerLink]="paths.runners" class="font-medium underline">Add a runner</a>
+      to start tracking jobs and costs.
     </div>
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-      <app-top-offenders-table [offenders]="dashboardData.data!.topOffenders"></app-top-offenders-table>
-      <app-insights-feed [insights]="dashboardData.data!.insights"></app-insights-feed>
+  }
+
+  <section class="mb-6" aria-label="Headline numbers">
+    @if (overview().state === 'error') {
+      <app-error-state [message]="overview().error ?? 'Failed to load the overview'" (retry)="retryOverview()"></app-error-state>
+    } @else {
+      <app-kpi-row [kpis]="kpis()" [loading]="overview().state !== 'success'"></app-kpi-row>
+    }
+    <p class="mt-2 text-xs text-gray-500">Headline numbers use fixed windows</p>
+  </section>
+
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+    <div>
+      @if (trend().state === 'error') {
+        <app-error-state [message]="trend().error ?? 'Failed to load the trend'" (retry)="retryTrend()"></app-error-state>
+      } @else if (noRunners()) {
+        <app-empty-state message="No runners yet"></app-empty-state>
+      } @else {
+        <app-cost-trend-chart [data]="trend().data" [loading]="trend().state === 'loading'"></app-cost-trend-chart>
+      }
     </div>
-  </ng-container>
+    <div>
+      @if (offenders().state === 'error') {
+        <div class="bg-white border rounded-xl p-4">
+          <h3 class="text-sm font-semibold text-gray-700 mb-3">Cost by runner</h3>
+          <p class="text-sm text-gray-500">Unavailable: the top offenders failed to load. Retry it below.</p>
+        </div>
+      } @else if (noRunners()) {
+        <app-empty-state message="No runners yet"></app-empty-state>
+      } @else {
+        <app-cost-distribution-chart
+          [data]="distribution()"
+          [loading]="offenders().state === 'loading'"
+          [currencies]="currencies()"
+          [currency]="currency()"
+          (currencyChange)="onCurrency($event)"
+        ></app-cost-distribution-chart>
+      }
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+    <div>
+      @if (offenders().state === 'error') {
+        <app-error-state [message]="offenders().error ?? 'Failed to load offenders'" (retry)="retryOffenders()"></app-error-state>
+      } @else if (noRunners()) {
+        <app-empty-state message="No runners yet"></app-empty-state>
+      } @else {
+        <app-top-offenders-table
+          [offenders]="offenders().data"
+          [tab]="tab()"
+          [currencies]="currencies()"
+          [currency]="currency()"
+          [loading]="offenders().state === 'loading'"
+          (tabChange)="onTab($event)"
+          (currencyChange)="onCurrency($event)"
+        ></app-top-offenders-table>
+      }
+    </div>
+    <div>
+      @if (utilization().state === 'error') {
+        <app-error-state [message]="utilization().error ?? 'Failed to load utilization'" (retry)="retryUtilization()"></app-error-state>
+      } @else if (noRunners() || (utilization().state === 'success' && utilizationEmpty())) {
+        <app-empty-state message="No runners yet"></app-empty-state>
+      } @else {
+        <app-utilization-chart [data]="utilizationData()" [loading]="utilization().state === 'loading'"></app-utilization-chart>
+      }
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <div>
+      @if (overview().state === 'error') {
+        <app-error-state [message]="overview().error ?? 'Failed to load recent failures'" (retry)="retryOverview()"></app-error-state>
+      } @else {
+        <app-recent-failures-table
+          [jobs]="overview().data?.recent_failures ?? null"
+          [loading]="overview().state !== 'success'"
+        ></app-recent-failures-table>
+      }
+    </div>
+    <div class="bg-white border rounded-xl p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-gray-700">Open insights</h3>
+        <a [routerLink]="paths.insights" class="text-sm text-blue-600 hover:underline">View all</a>
+      </div>
+      @if (insights().state === 'error') {
+        <app-error-state [message]="insights().error ?? 'Failed to load insights'" (retry)="retryInsights()"></app-error-state>
+      } @else {
+        <app-insights-feed
+          [insights]="insights().data"
+          [loading]="insights().state === 'loading'"
+          emptyMessage="No open insights"
+        ></app-insights-feed>
+      }
+    </div>
+  </div>
 </app-page-container>

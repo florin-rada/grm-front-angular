@@ -1,50 +1,70 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { delay, map } from 'rxjs/operators';
-import { DashboardData } from '../models/dashboard.model';
+import { Observable } from 'rxjs';
+import { Overview, TopOffenders, UtilizationReport } from '../../../core/api/api.types';
+import { ApiClientService } from '../../../core/services/api-client.service';
+import { ChartDataPoint } from '../../../shared/models/chart.model';
+import { ReportFilter } from '../../../shared/models/report-filter.model';
 import { CostCalculationService } from '../../../shared/services/cost-calculation.service';
-import { ChartDataPoint, ChartSeries } from '../../../shared/models/chart.model';
+import { FiltersService } from '../../../shared/services/filters.service';
+import { CostsService } from '../../costs';
+import { DashboardScope, KpiItem } from '../models/dashboard.model';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
-  private readonly costCalc = inject(CostCalculationService);
+  private readonly api = inject(ApiClientService);
+  private readonly filters = inject(FiltersService);
+  private readonly costs = inject(CostsService);
+  private readonly calc = inject(CostCalculationService);
 
-  getDashboardData(): Observable<DashboardData> {
-    const today = new Date();
-    const series: ChartDataPoint[] = Array.from({ length: 30 }, (_, i) => {
-      const d = new Date(today);
-      d.setDate(d.getDate() - (29 - i));
-      const name = d.toISOString().slice(0, 10);
-      const value = Math.round(400 + Math.random() * 800);
-      return { name, value };
+  /** Scope only decides which runners count; the endpoint ignores from/to. */
+  overview(s: DashboardScope): Observable<Overview> {
+    return this.api.get<Overview>('/dashboard/overview', {
+      team_id: s.team_ids,
+      runner_id: s.runner_ids,
+      tag: s.tags,
     });
+  }
 
-    const costTrend: ChartSeries[] = [{ name: 'Cost (USD)', series }];
+  utilization(f: ReportFilter): Observable<UtilizationReport> {
+    return this.costs.utilization(f);
+  }
 
-    const data: DashboardData = {
-      kpis: {
-        totalRunners: 42,
-        activeRunners: 28,
-        totalCostMtd: 18420.50,
-        avgJobDurationSeconds: 185,
+  topOffenders(f: ReportFilter, limit = 5): Observable<TopOffenders> {
+    return this.api.get<TopOffenders>('/dashboard/top_offenders', {
+      ...this.filters.toQueryParams(f, ['bucket']),
+      limit,
+    });
+  }
+
+  toKpis(o: Overview): KpiItem[] {
+    const ins = o.open_insights ?? {};
+    const critical = ins.critical ?? 0;
+    const warning = ins.warning ?? 0;
+    const info = ins.info ?? 0;
+    return [
+      { label: 'Runners', value: String(o.total_runners) },
+      { label: 'Active runners', value: String(o.active_runners) },
+      { label: 'Running jobs', value: String(o.running_jobs) },
+      { label: 'Pending jobs', value: String(o.pending_jobs) },
+      {
+        label: 'Failures (24h)',
+        value: String(o.failures_24h),
+        tone: o.failures_24h > 0 ? 'bad' : 'good',
       },
-      costTrend,
-      topOffenders: [
-        { runnerId: 'r-001', runnerName: 'runner-prod-01', cost: 3210.40, jobCount: 842, team: 'Platform' },
-        { runnerId: 'r-002', runnerName: 'runner-prod-02', cost: 2875.00, jobCount: 710, team: 'Backend' },
-        { runnerId: 'r-003', runnerName: 'runner-staging-01', cost: 1940.20, jobCount: 530, team: 'Frontend' },
-        { runnerId: 'r-004', runnerName: 'runner-ci-heavy', cost: 1560.90, jobCount: 412, team: 'DevOps' },
-        { runnerId: 'r-005', runnerName: 'runner-nightly', cost: 1200.00, jobCount: 300, team: 'QA' },
-      ],
-      costByTeam: [
-        { name: 'Platform', value: 6200 },
-        { name: 'Backend', value: 4800 },
-        { name: 'Frontend', value: 4100 },
-        { name: 'DevOps', value: 3320 },
-      ],
-      insights: [],
-    };
+      { label: 'Cost today', value: this.calc.formatMoneys(o.cost_today) },
+      {
+        label: 'Open insights',
+        value: `${critical} critical · ${warning} warning · ${info} info`,
+        tone: critical > 0 ? 'bad' : 'neutral',
+      },
+    ];
+  }
 
-    return of(data).pipe(delay(600));
+  /** The server already sorts by utilization, highest first. */
+  utilizationChart(u: UtilizationReport, top = 10): ChartDataPoint[] {
+    return u.runners.slice(0, top).map((r) => ({
+      name: r.description || `Runner #${r.runner_id}`,
+      value: r.utilization_pct ?? 0,
+    }));
   }
 }
