@@ -1,8 +1,21 @@
-export interface ReportFilter {
-  dateRange?: { from: Date; to: Date };
-  team?: string;
-  project?: string;
-  status?: string;
+import { Breakdown, SeriesPoint, Stats } from '../../../core/api/api.types';
+
+export type ReportScope =
+  | { kind: 'all' }
+  | { kind: 'team'; id: number }
+  | { kind: 'runner'; id: number }
+  | { kind: 'project'; id: number };
+
+export type ReportScopeKind = ReportScope['kind'];
+
+/** One normalised shape for the summary and the three scoped reports. */
+export interface ReportView {
+  label: string;
+  totals: Stats;
+  series: SeriesPoint[];
+  by_status: Record<string, number>;
+  by_runner: Breakdown[] | null;
+  runner_count: number | null;
 }
 
 export interface StatusBreakdown {
@@ -11,20 +24,23 @@ export interface StatusBreakdown {
   percent: number;
 }
 
-export interface DurationBucket {
-  range: string;
-  count: number;
+export interface ReportSummary {
+  jobCount: number;
+  failureRatePct: number;
+  avgDurationSeconds: number;
+  totalDurationSeconds: number;
+  runnerCount: number | null;
 }
 
-export interface CorrelationPoint {
+/** ngx-charts bubble chart data. */
+export interface BubblePoint {
+  name: string;
   x: number;
   y: number;
-  label: string;
+  r: number;
 }
 
-export interface ReportSummary {
-  totalJobs: number;
-  successRate: number;
-  avgDurationSeconds: number;
-  totalCost: number;
+export interface BubbleSeries {
+  name: string;
+  series: BubblePoint[];
 }

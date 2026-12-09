@@ -1,46 +1,63 @@
-import { Injectable } from '@angular/core';
-import { DurationBucket, StatusBreakdown } from '../models/report.model';
+import { Injectable, inject } from '@angular/core';
+import { Breakdown, Bucket, SeriesPoint } from '../../../core/api/api.types';
+import { ChartDataPoint, ChartSeries } from '../../../shared/models/chart.model';
+import { DateAggregationService } from '../../../shared/services/date-aggregation.service';
+import { BubbleSeries, ReportSummary, ReportView, StatusBreakdown } from '../models/report.model';
 
+const round1 = (n: number): number => Math.round(n * 10) / 10;
+
+/** Presentation mapping only; every number comes from the server (ADR-0011). */
 @Injectable({ providedIn: 'root' })
 export class AggregationService {
-  aggregateByStatus(statuses: string[]): StatusBreakdown[] {
-    const counts = new Map<string, number>();
-    for (const s of statuses) {
-      counts.set(s, (counts.get(s) ?? 0) + 1);
-    }
-    const total = statuses.length || 1;
-    return Array.from(counts.entries()).map(([status, count]) => ({
-      status,
-      count,
-      percent: parseFloat(((count / total) * 100).toFixed(1)),
+  private readonly dates = inject(DateAggregationService);
+
+  statusBreakdown(byStatus: Record<string, number>): StatusBreakdown[] {
+    const entries = Object.entries(byStatus);
+    const total = entries.reduce((s, [, c]) => s + c, 0);
+    return entries
+      .map(([status, count]) => ({ status, count, percent: total > 0 ? round1((count / total) * 100) : 0 }))
+      .sort((a, b) => b.count - a.count);
+  }
+
+  toSummary(v: ReportView): ReportSummary {
+    return {
+      jobCount: v.totals.job_count ?? 0,
+      failureRatePct: round1((v.totals.failure_rate ?? 0) * 100),
+      avgDurationSeconds: v.totals.avg_duration_seconds ?? 0,
+      totalDurationSeconds: v.totals.duration_seconds ?? 0,
+      runnerCount: v.runner_count,
+    };
+  }
+
+  volumeSeries(series: SeriesPoint[], bucket: Bucket): ChartSeries[] {
+    const label = (p: SeriesPoint): string => this.dates.bucketLabel(p.bucket_start ?? '', bucket);
+    return [
+      { name: 'Jobs', series: series.map((p) => ({ name: label(p), value: p.job_count ?? 0 })) },
+      { name: 'Failed', series: series.map((p) => ({ name: label(p), value: p.status_counts?.['failed'] ?? 0 })) },
+    ];
+  }
+
+  avgDurationBars(series: SeriesPoint[], bucket: Bucket): ChartDataPoint[] {
+    return series.map((p) => ({
+      name: this.dates.bucketLabel(p.bucket_start ?? '', bucket),
+      value: p.avg_duration_seconds ?? 0,
     }));
   }
 
-  aggregateByDuration(
-    durationsSeconds: number[],
-    buckets: number[],
-  ): DurationBucket[] {
-    const labels: string[] = [];
-    for (let i = 0; i < buckets.length; i++) {
-      const from = buckets[i - 1] != null ? `${Math.floor(buckets[i - 1] / 60)}m` : '0';
-      const to = `${Math.floor(buckets[i] / 60)}m`;
-      labels.push(`${from}-${to}`);
-    }
-    labels.push(`${Math.floor(buckets[buckets.length - 1] / 60)}m+`);
-
-    const counts = new Array(buckets.length + 1).fill(0) as number[];
-    for (const d of durationsSeconds) {
-      let placed = false;
-      for (let i = 0; i < buckets.length; i++) {
-        if (d < buckets[i]) {
-          counts[i]++;
-          placed = true;
-          break;
-        }
-      }
-      if (!placed) counts[buckets.length]++;
-    }
-
-    return labels.map((range, i) => ({ range, count: counts[i] }));
+  tagBubbles(b: Breakdown[]): BubbleSeries[] {
+    return b.map((item) => {
+      const name = item.label ?? item.key ?? '';
+      return {
+        name,
+        series: [
+          {
+            name,
+            x: item.stats?.job_count ?? 0,
+            y: Math.round((item.stats?.failure_rate ?? 0) * 10_000) / 100,
+            r: item.stats?.avg_duration_seconds ?? 0,
+          },
+        ],
+      };
+    });
   }
 }

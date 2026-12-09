@@ -1,4 +1,3 @@
-import { NgIf } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,7 +11,7 @@ import { StatusBreakdown } from '../../models/report.model';
   selector: 'app-status-breakdown-chart',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, PieChartComponent],
+  imports: [PieChartComponent],
   templateUrl: './status-breakdown-chart.component.html',
 })
 export class StatusBreakdownChartComponent {

@@ -1,0 +1,115 @@
+<app-page-container pageTitle="Reports">
+  <div class="flex items-start justify-between gap-4 mb-4">
+    <app-reports-filters
+      class="flex-1"
+      [filter]="filter()"
+      [error]="filterError()"
+      [scopeKind]="scopeKind()"
+      [scopeId]="scopeId()"
+      [teams]="teamOptions()"
+      [runners]="runnerOptions()"
+      [tags]="tagOptions()"
+      [projects]="projectOptions()"
+      (preset)="onPreset($event)"
+      (rangeChange)="onRange($event)"
+      (bucketChange)="onBucket($event)"
+      (scopeKindChange)="onScopeKind($event)"
+      (scopeIdChange)="onScopeId($event)"
+      (projectSearch)="onProjectSearch($event)"
+      (filterChange)="onFilterChange($event)"
+    ></app-reports-filters>
+
+    <div class="flex flex-col gap-2 shrink-0">
+      <app-button
+        variant="secondary"
+        size="sm"
+        [disabled]="filterError() !== null || scope() === null"
+        [loading]="exporting()"
+        (click)="export('csv')"
+      >
+        Export CSV
+      </app-button>
+      <app-button
+        variant="secondary"
+        size="sm"
+        [disabled]="filterError() !== null || scope() === null"
+        [loading]="exporting()"
+        (click)="export('json')"
+      >
+        Export JSON
+      </app-button>
+    </div>
+  </div>
+
+  @if (scope() === null) {
+    <p class="mb-6 text-sm text-gray-500">Choose a {{ scopeKind() }} to see its report.</p>
+  } @else if (view().data) {
+    <p class="mb-4 text-sm text-gray-600">
+      Showing <span class="font-medium text-gray-900">{{ view().data?.label }}</span>
+    </p>
+  }
+
+  <div class="mb-6">
+    @if (view().state === 'error') {
+      <app-error-state [message]="view().error ?? 'Failed to load the report'" (retry)="reload()"></app-error-state>
+    } @else {
+      <app-reports-summary [summary]="summary()" [loading]="view().state === 'loading'"></app-reports-summary>
+    }
+  </div>
+
+  @if (view().state !== 'error') {
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <app-status-breakdown-chart
+        [data]="statusData()"
+        [loading]="view().state === 'loading'"
+      ></app-status-breakdown-chart>
+
+      <app-duration-histogram
+        [data]="durationBars()"
+        [loading]="view().state === 'loading'"
+      ></app-duration-histogram>
+
+      <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-4">
+        <h3 class="text-sm font-semibold text-gray-700 mb-4">Job Volume</h3>
+        <app-line-chart
+          [data]="volume()"
+          [loading]="view().state === 'loading'"
+          xAxisLabel="Time bucket"
+          yAxisLabel="Jobs"
+        ></app-line-chart>
+      </div>
+    </div>
+  }
+
+  @if (showBreakdown() && view().state !== 'error') {
+    <div class="mb-6">
+      <app-breakdown-table
+        [rows]="view().data?.by_runner ?? null"
+        [loading]="view().state === 'loading'"
+      ></app-breakdown-table>
+    </div>
+  }
+
+  <div class="mb-6">
+    @if (tags().state === 'error') {
+      <app-error-state [message]="tags().error ?? 'Failed to load tags'" (retry)="reload()"></app-error-state>
+    } @else {
+      <app-correlation-chart [data]="bubbles()" [loading]="tags().state === 'loading'"></app-correlation-chart>
+    }
+  </div>
+
+  <div class="mb-6">
+    @if (jobs().state === 'error') {
+      <app-error-state [message]="jobs().error ?? 'Failed to load jobs'" (retry)="reload()"></app-error-state>
+    } @else {
+      <app-jobs-explorer-table
+        [jobs]="jobs().data"
+        [page]="jobsPage()"
+        [pageSize]="jobsPageSize()"
+        [loading]="jobs().state === 'loading'"
+        (pageChange)="onJobsPage($event)"
+        (pageSizeChange)="onJobsPageSize($event)"
+      ></app-jobs-explorer-table>
+    }
+  </div>
+</app-page-container>

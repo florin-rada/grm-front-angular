@@ -1,84 +1,94 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-} from '@angular/core';
-import { FilterBarComponent } from '../../../../shared/ui/filters/filter-bar.component';
-import { FilterDefinition, ActiveFilter } from '../../../../shared/models/filter.model';
-import { ReportFilter } from '../../models/report.model';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { Bucket, JOB_STATUSES, JobStatus } from '../../../../core/api/api.types';
+import { FilterOption } from '../../../../shared/models/filter.model';
+import { ReportFilter, TimePreset } from '../../../../shared/models/report-filter.model';
+import { TimeWindowFilterComponent } from '../../../../shared/ui/filters/time-window-filter.component';
+import { ReportScopeKind } from '../../models/report.model';
 
 @Component({
   selector: 'app-reports-filters',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FilterBarComponent],
+  imports: [TimeWindowFilterComponent],
   templateUrl: './reports-filters.component.html',
 })
 export class ReportsFiltersComponent {
-  @Input() teams: string[] = [];
-  @Input() projects: string[] = [];
-  @Output() filterChange = new EventEmitter<ReportFilter>();
+  @Input() filter!: ReportFilter;
+  @Input() error: string | null = null;
+  @Input() scopeKind: ReportScopeKind = 'all';
+  @Input() scopeId: number | null = null;
+  @Input() teams: FilterOption[] = [];
+  @Input() runners: FilterOption[] = [];
+  @Input() tags: FilterOption[] = [];
+  /** Results of the project search for the scope select. */
+  @Input() projects: FilterOption[] = [];
 
-  activeFilters: ActiveFilter[] = [];
+  @Output() preset = new EventEmitter<TimePreset>();
+  @Output() rangeChange = new EventEmitter<{ from: Date; to: Date }>();
+  @Output() bucketChange = new EventEmitter<Bucket>();
+  @Output() scopeKindChange = new EventEmitter<ReportScopeKind>();
+  @Output() scopeIdChange = new EventEmitter<number | null>();
+  @Output() projectSearch = new EventEmitter<string>();
+  @Output() filterChange = new EventEmitter<Partial<ReportFilter>>();
 
-  get filterDefs(): FilterDefinition[] {
-    return [
-      {
-        field: 'dateRange',
-        label: 'Date Range',
-        type: 'select',
-        options: [
-          { label: 'Last 7 days', value: 'last7d' },
-          { label: 'Last 30 days', value: 'last30d' },
-          { label: 'Last 90 days', value: 'last90d' },
-        ],
-      },
-      {
-        field: 'team',
-        label: 'Team',
-        type: 'select',
-        options: this.teams.map((t) => ({ label: t, value: t })),
-      },
-      {
-        field: 'status',
-        label: 'Status',
-        type: 'select',
-        options: [
-          { label: 'Success', value: 'success' },
-          { label: 'Failed', value: 'failed' },
-          { label: 'Cancelled', value: 'cancelled' },
-        ],
-      },
-    ];
-  }
+  readonly scopes: { value: ReportScopeKind; label: string }[] = [
+    { value: 'all', label: 'All' },
+    { value: 'team', label: 'Team' },
+    { value: 'runner', label: 'Runner' },
+    { value: 'project', label: 'Project' },
+  ];
+  readonly statuses: readonly JobStatus[] = JOB_STATUSES;
 
-  onFilterChange(active: ActiveFilter): void {
-    const idx = this.activeFilters.findIndex((f) => f.field === active.field);
-    if (active.value == null || active.value === '') {
-      this.activeFilters = this.activeFilters.filter((f) => f.field !== active.field);
-    } else if (idx >= 0) {
-      this.activeFilters = this.activeFilters.map((f) =>
-        f.field === active.field ? active : f,
-      );
-    } else {
-      this.activeFilters = [...this.activeFilters, active];
+  get entityOptions(): FilterOption[] {
+    switch (this.scopeKind) {
+      case 'team':
+        return this.teams;
+      case 'runner':
+        return this.runners;
+      case 'project':
+        return this.projects;
+      default:
+        return [];
     }
-    this.emitFilter();
   }
 
-  onClear(): void {
-    this.activeFilters = [];
-    this.filterChange.emit({});
+  trackByValue = (_: number, o: { value: string | number }) => o.value;
+  trackByStatus = (_: number, s: string) => s;
+
+  onScopeKind(value: string): void {
+    this.scopeKindChange.emit(value as ReportScopeKind);
   }
 
-  private emitFilter(): void {
-    const get = (field: string) =>
-      this.activeFilters.find((f) => f.field === field)?.value as string | undefined;
-    this.filterChange.emit({
-      team: get('team'),
-      status: get('status'),
-    });
+  onScopeId(value: string): void {
+    this.scopeIdChange.emit(value === '' ? null : Number(value));
+  }
+
+  onTeam(value: string): void {
+    this.filterChange.emit({ team_ids: value === '' ? [] : [Number(value)] });
+  }
+
+  onRunner(value: string): void {
+    this.filterChange.emit({ runner_ids: value === '' ? [] : [Number(value)] });
+  }
+
+  onTag(value: string): void {
+    this.filterChange.emit({ tags: value === '' ? [] : [value] });
+  }
+
+  onBranch(value: string): void {
+    this.filterChange.emit({ branches: value.trim() === '' ? [] : [value.trim()] });
+  }
+
+  onName(value: string): void {
+    this.filterChange.emit({ names: value.trim() === '' ? [] : [value.trim()] });
+  }
+
+  isChecked(s: JobStatus): boolean {
+    return this.filter.statuses.includes(s);
+  }
+
+  onStatus(s: JobStatus, checked: boolean): void {
+    const rest = this.filter.statuses.filter((x) => x !== s);
+    this.filterChange.emit({ statuses: checked ? [...rest, s] : rest });
   }
 }

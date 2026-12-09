@@ -1,0 +1,26 @@
+<div class="bg-white rounded-xl border border-gray-200 p-4">
+  <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Breakdown by Runner</h2>
+
+  <app-data-table
+    idField="rowId"
+    [columns]="columns"
+    [data]="items"
+    [loading]="loading"
+    [rowClickable]="false"
+    caption="Breakdown by runner"
+    emptyMessage="No runner data in this window."
+  >
+    <ng-template appTableCell="label" let-row>
+      <a
+        *ngIf="row.id !== undefined; else plain"
+        [routerLink]="runnerLink(row.id)"
+        class="text-blue-600 hover:underline"
+      >
+        {{ row.label || row.key || 'Runner #' + row.id }}
+      </a>
+      <ng-template #plain>{{ row.label || row.key || '—' }}</ng-template>
+    </ng-template>
+    <ng-template appTableCell="avg_duration" let-row>{{ row.stats?.avg_duration_seconds | duration }}</ng-template>
+    <ng-template appTableCell="duration" let-row>{{ row.stats?.duration_seconds | duration }}</ng-template>
+  </app-data-table>
+</div>

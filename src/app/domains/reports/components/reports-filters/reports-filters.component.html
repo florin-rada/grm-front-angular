@@ -1,6 +1,137 @@
-<app-filter-bar
-  [filters]="filterDefs"
-  [activeFilters]="activeFilters"
-  (filterChange)="onFilterChange($event)"
-  (filterClear)="onClear()"
-></app-filter-bar>
+<div class="flex flex-col gap-4 bg-white border border-gray-200 rounded-xl p-4">
+  <div class="flex flex-wrap items-end gap-4">
+    <app-time-window-filter
+      [from]="filter.from"
+      [to]="filter.to"
+      [bucket]="filter.bucket"
+      [error]="error"
+      (preset)="preset.emit($event)"
+      (rangeChange)="rangeChange.emit($event)"
+      (bucketChange)="bucketChange.emit($event)"
+    ></app-time-window-filter>
+
+    <label class="flex flex-col text-xs text-gray-600">
+      Scope
+      <select
+        class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+        aria-label="Scope"
+        (change)="onScopeKind($any($event.target).value)"
+      >
+        @for (s of scopes; track s.value) {
+          <option [value]="s.value" [selected]="s.value === scopeKind">{{ s.label }}</option>
+        }
+      </select>
+    </label>
+
+    @if (scopeKind === 'project') {
+      <label class="flex flex-col text-xs text-gray-600">
+        Search projects
+        <input
+          type="search"
+          class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+          aria-label="Search projects"
+          placeholder="Project name"
+          (input)="projectSearch.emit($any($event.target).value)"
+        />
+      </label>
+    }
+
+    @if (scopeKind !== 'all') {
+      <label class="flex flex-col text-xs text-gray-600">
+        {{ scopeKind === 'team' ? 'Team' : scopeKind === 'runner' ? 'Runner' : 'Project' }}
+        <select
+          class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+          aria-label="Scope entity"
+          (change)="onScopeId($any($event.target).value)"
+        >
+          <option value="" [selected]="scopeId === null">Choose…</option>
+          @for (o of entityOptions; track o.value) {
+            <option [value]="o.value" [selected]="o.value === scopeId">{{ o.label }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+
+  <div class="flex flex-wrap items-end gap-4">
+    <label class="flex flex-col text-xs text-gray-600">
+      Team
+      <select
+        class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+        aria-label="Filter by team"
+        (change)="onTeam($any($event.target).value)"
+      >
+        <option value="" [selected]="filter.team_ids.length === 0">All teams</option>
+        @for (t of teams; track t.value) {
+          <option [value]="t.value" [selected]="t.value === filter.team_ids[0]">{{ t.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col text-xs text-gray-600">
+      Runner
+      <select
+        class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+        aria-label="Filter by runner"
+        (change)="onRunner($any($event.target).value)"
+      >
+        <option value="" [selected]="filter.runner_ids.length === 0">All runners</option>
+        @for (r of runners; track r.value) {
+          <option [value]="r.value" [selected]="r.value === filter.runner_ids[0]">{{ r.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col text-xs text-gray-600">
+      Tag
+      <select
+        class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+        aria-label="Filter by tag"
+        (change)="onTag($any($event.target).value)"
+      >
+        <option value="" [selected]="filter.tags.length === 0">All tags</option>
+        @for (t of tags; track t.value) {
+          <option [value]="t.value" [selected]="t.value === filter.tags[0]">{{ t.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="flex flex-col text-xs text-gray-600">
+      Branch
+      <input
+        type="text"
+        class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+        aria-label="Branch"
+        placeholder="Exact branch"
+        [value]="filter.branches.length ? filter.branches[0] : ''"
+        (input)="onBranch($any($event.target).value)"
+      />
+    </label>
+
+    <label class="flex flex-col text-xs text-gray-600">
+      Job name
+      <input
+        type="text"
+        class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+        aria-label="Job name"
+        placeholder="Exact job name"
+        [value]="filter.names.length ? filter.names[0] : ''"
+        (input)="onName($any($event.target).value)"
+      />
+    </label>
+  </div>
+
+  <fieldset class="flex flex-wrap items-center gap-x-4 gap-y-1">
+    <legend class="text-xs text-gray-600 mb-1">Job status</legend>
+    @for (s of statuses; track s) {
+      <label class="flex items-center gap-1 text-sm text-gray-700">
+        <input
+          type="checkbox"
+          [checked]="isChecked(s)"
+          (change)="onStatus(s, $any($event.target).checked)"
+        />
+        {{ s }}
+      </label>
+    }
+  </fieldset>
+</div>

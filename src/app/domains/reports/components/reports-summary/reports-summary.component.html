@@ -1,13 +1,13 @@
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
   <app-kpi-card
     title="Total Jobs"
-    [value]="summary?.totalJobs ?? null"
+    [value]="summary ? summary.jobCount : null"
     [loading]="loading"
   ></app-kpi-card>
 
   <app-kpi-card
-    title="Success Rate"
-    [value]="summary ? summary.successRate + '%' : null"
+    title="Failure Rate"
+    [value]="summary ? summary.failureRatePct + '%' : null"
     [loading]="loading"
   ></app-kpi-card>
 
@@ -18,8 +18,14 @@
   ></app-kpi-card>
 
   <app-kpi-card
-    title="Total Cost"
-    [value]="summary ? ((summary.totalCost != null ? { currency: 'USD', amount: summary.totalCost.toFixed(2) } : null) | money) : null"
+    title="Total Duration"
+    [value]="summary ? (summary.totalDurationSeconds | duration) : null"
+    [loading]="loading"
+  ></app-kpi-card>
+
+  <app-kpi-card
+    title="Runners"
+    [value]="summary?.runnerCount ?? null"
     [loading]="loading"
   ></app-kpi-card>
 </div>

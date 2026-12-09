@@ -1,194 +1,282 @@
-import { NgIf } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  OnInit,
+  WritableSignal,
+  computed,
   inject,
+  signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
-import { PageContainerComponent } from '../../../../layout/page-container/page-container.component';
-import { PageSpinnerComponent } from '../../../../shared/ui/loaders/page-spinner.component';
-import { ErrorStateComponent } from '../../../../shared/ui/states/error-state.component';
-import { ButtonComponent } from '../../../../shared/ui/buttons/button.component';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import {
-  AsyncData,
-  asyncIdle,
-  asyncLoading,
-  asyncSuccess,
-  asyncError,
-} from '../../../../shared/models/loading-state.model';
-import { ExportService } from '../../../../shared/services/export.service';
+  BehaviorSubject,
+  Observable,
+  catchError,
+  combineLatest,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  of,
+  share,
+  switchMap,
+} from 'rxjs';
+import { errorMessage } from '../../../../core/api/api-error';
+import { Breakdown, Bucket, Job, Page, PageRequest } from '../../../../core/api/api.types';
 import { NotificationService } from '../../../../core/services/notification.service';
-import {
-  CorrelationPoint,
-  DurationBucket,
-  ReportFilter,
-  ReportSummary,
-  StatusBreakdown,
-} from '../../models/report.model';
-import { ReportsService } from '../../services/reports.service';
+import { PageContainerComponent } from '../../../../layout/page-container/page-container.component';
+import { FilterOption } from '../../../../shared/models/filter.model';
+import { AsyncData, asyncIdle } from '../../../../shared/models/loading-state.model';
+import { ReportFilter, TimePreset } from '../../../../shared/models/report-filter.model';
+import { FilterOptionsService } from '../../../../shared/services/filter-options.service';
+import { FiltersService } from '../../../../shared/services/filters.service';
+import { ButtonComponent } from '../../../../shared/ui/buttons/button.component';
+import { LineChartComponent } from '../../../../shared/ui/charts/line-chart.component';
+import { ErrorStateComponent } from '../../../../shared/ui/states/error-state.component';
+import { toAsyncData } from '../../../../shared/utils/async-state';
+import { BreakdownTableComponent } from '../../components/breakdown-table/breakdown-table.component';
+import { CorrelationChartComponent } from '../../components/correlation-chart/correlation-chart.component';
+import { DurationHistogramComponent } from '../../components/duration-histogram/duration-histogram.component';
+import { JobsExplorerTableComponent } from '../../components/jobs-explorer-table/jobs-explorer-table.component';
 import { ReportsFiltersComponent } from '../../components/reports-filters/reports-filters.component';
 import { ReportsSummaryComponent } from '../../components/reports-summary/reports-summary.component';
 import { StatusBreakdownChartComponent } from '../../components/status-breakdown-chart/status-breakdown-chart.component';
-import { DurationHistogramComponent } from '../../components/duration-histogram/duration-histogram.component';
-import { CorrelationChartComponent } from '../../components/correlation-chart/correlation-chart.component';
+import { ReportScope, ReportScopeKind, ReportView } from '../../models/report.model';
+import { AggregationService } from '../../services/aggregation.service';
+import { ReportsService } from '../../services/reports.service';
+
+const DEBOUNCE_MS = 300;
+const DEFAULT_PAGE_SIZE = 25;
+
+interface Query {
+  f: ReportFilter;
+  scope: ReportScope;
+}
+
+/** The filter as the list endpoints need it: the scope entity becomes a filter value. */
+function scopedFilter(f: ReportFilter, scope: ReportScope): ReportFilter {
+  switch (scope.kind) {
+    case 'team':
+      return { ...f, team_ids: [scope.id] };
+    case 'runner':
+      return { ...f, runner_ids: [scope.id] };
+    case 'project':
+      return { ...f, project_ids: [scope.id] };
+    default:
+      return f;
+  }
+}
 
 @Component({
   selector: 'app-reports-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgIf,
     PageContainerComponent,
-    PageSpinnerComponent,
-    ErrorStateComponent,
     ButtonComponent,
+    ErrorStateComponent,
+    LineChartComponent,
     ReportsFiltersComponent,
     ReportsSummaryComponent,
     StatusBreakdownChartComponent,
     DurationHistogramComponent,
     CorrelationChartComponent,
+    BreakdownTableComponent,
+    JobsExplorerTableComponent,
   ],
-  template: `
-    <app-page-container pageTitle="Reports">
-      <!-- Filters -->
-      <div class="mb-6">
-        <app-reports-filters
-          [teams]="['team-alpha', 'team-beta', 'team-gamma']"
-          [projects]="['project-a', 'project-b']"
-          (filterChange)="onFilterChange($event)"
-        ></app-reports-filters>
-      </div>
-
-      <!-- Export button -->
-      <div class="flex justify-end mb-4">
-        <app-button variant="secondary" size="sm" (click)="exportReport()">
-          Export CSV
-        </app-button>
-      </div>
-
-      <!-- Summary KPIs -->
-      <div class="mb-6">
-        <app-reports-summary
-          [summary]="summaryData.data"
-          [loading]="summaryData.state === 'loading'"
-        ></app-reports-summary>
-        <app-error-state
-          *ngIf="summaryData.state === 'error'"
-          [message]="summaryData.error ?? 'Failed to load summary'"
-          (retry)="loadAll()"
-        ></app-error-state>
-      </div>
-
-      <!-- Charts grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Status Breakdown -->
-        <div>
-          <app-status-breakdown-chart
-            [data]="statusData.data"
-            [loading]="statusData.state === 'loading'"
-          ></app-status-breakdown-chart>
-          <app-error-state
-            *ngIf="statusData.state === 'error'"
-            [message]="statusData.error ?? 'Failed to load status breakdown'"
-            (retry)="loadAll()"
-          ></app-error-state>
-        </div>
-
-        <!-- Duration Histogram -->
-        <div>
-          <app-duration-histogram
-            [data]="histogramData.data"
-            [loading]="histogramData.state === 'loading'"
-          ></app-duration-histogram>
-          <app-error-state
-            *ngIf="histogramData.state === 'error'"
-            [message]="histogramData.error ?? 'Failed to load duration histogram'"
-            (retry)="loadAll()"
-          ></app-error-state>
-        </div>
-
-        <!-- Correlation Chart -->
-        <div class="lg:col-span-2">
-          <app-correlation-chart
-            [data]="correlationData.data"
-            [loading]="correlationData.state === 'loading'"
-          ></app-correlation-chart>
-          <app-error-state
-            *ngIf="correlationData.state === 'error'"
-            [message]="correlationData.error ?? 'Failed to load correlation data'"
-            (retry)="loadAll()"
-          ></app-error-state>
-        </div>
-      </div>
-    </app-page-container>
-  `,
+  templateUrl: './reports-page.component.html',
 })
-export class ReportsPageComponent implements OnInit {
-  private readonly reportsService = inject(ReportsService);
-  private readonly exportService = inject(ExportService);
-  private readonly notificationService = inject(NotificationService);
-  private readonly destroyRef = inject(DestroyRef);
+export class ReportsPageComponent {
+  private readonly reports = inject(ReportsService);
+  private readonly aggregation = inject(AggregationService);
+  private readonly filters = inject(FiltersService);
+  private readonly filterOptions = inject(FilterOptionsService);
+  private readonly notification = inject(NotificationService);
 
-  summaryData: AsyncData<ReportSummary> = asyncIdle();
-  statusData: AsyncData<StatusBreakdown[]> = asyncIdle();
-  histogramData: AsyncData<DurationBucket[]> = asyncIdle();
-  correlationData: AsyncData<CorrelationPoint[]> = asyncIdle();
+  readonly filter = this.filters.filter;
+  readonly filterError = signal<string | null>(null);
 
-  ngOnInit(): void {
-    this.loadAll();
-  }
+  readonly scopeKind = signal<ReportScopeKind>('all');
+  readonly scopeId = signal<number | null>(null);
+  readonly teamOptions = signal<FilterOption[]>([]);
+  readonly runnerOptions = signal<FilterOption[]>([]);
+  readonly tagOptions = signal<FilterOption[]>([]);
+  private readonly projectResults = signal<FilterOption[]>([]);
+  private readonly selectedProject = signal<FilterOption | null>(null);
+  private readonly projectQuery = signal('');
 
-  loadAll(): void {
-    this.summaryData = asyncLoading();
-    this.statusData = asyncLoading();
-    this.histogramData = asyncLoading();
-    this.correlationData = asyncLoading();
+  readonly exporting = signal(false);
+  readonly jobsPage = signal(1);
+  readonly jobsPageSize = signal(DEFAULT_PAGE_SIZE);
+  private readonly refresh = signal(0);
+  private readonly pageRequest$ = new BehaviorSubject<PageRequest>({ page: 1, per_page: DEFAULT_PAGE_SIZE });
 
-    forkJoin({
-      summary: this.reportsService.getReportSummary(),
-      status: this.reportsService.getStatusBreakdown(),
-      histogram: this.reportsService.getDurationHistogram(),
-      correlation: this.reportsService.getCorrelationData(),
-    })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: ({ summary, status, histogram, correlation }) => {
-          this.summaryData = asyncSuccess(summary);
-          this.statusData = asyncSuccess(status);
-          this.histogramData = asyncSuccess(histogram);
-          this.correlationData = asyncSuccess(correlation);
-        },
-        error: (err: unknown) => {
-          const msg = err instanceof Error ? err.message : 'Failed to load reports';
-          this.summaryData = asyncError(msg);
-          this.statusData = asyncError(msg);
-          this.histogramData = asyncError(msg);
-          this.correlationData = asyncError(msg);
-          this.notificationService.error(msg);
-        },
-      });
-  }
+  readonly view = signal<AsyncData<ReportView>>(asyncIdle());
+  readonly tags = signal<AsyncData<Breakdown[]>>(asyncIdle());
+  readonly jobs = signal<AsyncData<Page<Job>>>(asyncIdle());
 
-  onFilterChange(_filter: ReportFilter): void {
-    this.loadAll();
-  }
+  /** Null while a team, runner or project scope has no entity chosen yet. */
+  readonly scope = computed<ReportScope | null>(() => {
+    const kind = this.scopeKind();
+    if (kind === 'all') return { kind };
+    const id = this.scopeId();
+    return id === null ? null : { kind, id };
+  });
 
-  exportReport(): void {
-    if (!this.statusData.data) {
-      this.notificationService.warn('No data available to export');
-      return;
-    }
-    this.exportService.exportToCsv(
-      this.statusData.data.map((d) => ({
-        status: d.status,
-        count: d.count,
-        percent: d.percent,
-      })),
-      'report-status-breakdown',
+  readonly projectOptions = computed<FilterOption[]>(() => {
+    const results = this.projectResults();
+    const sel = this.selectedProject();
+    return sel && !results.some((o) => o.value === sel.value) ? [sel, ...results] : results;
+  });
+
+  readonly summary = computed(() => {
+    const v = this.view().data;
+    return v ? this.aggregation.toSummary(v) : null;
+  });
+  readonly statusData = computed(() => {
+    const v = this.view().data;
+    return v ? this.aggregation.statusBreakdown(v.by_status) : null;
+  });
+  readonly volume = computed(() => {
+    const v = this.view().data;
+    return v ? this.aggregation.volumeSeries(v.series, this.filter().bucket) : null;
+  });
+  readonly durationBars = computed(() => {
+    const v = this.view().data;
+    return v ? this.aggregation.avgDurationBars(v.series, this.filter().bucket) : null;
+  });
+  readonly bubbles = computed(() => {
+    const t = this.tags().data;
+    return t ? this.aggregation.tagBubbles(t) : null;
+  });
+  readonly showBreakdown = computed(() => this.scopeKind() === 'team' || this.scopeKind() === 'project');
+
+  constructor() {
+    this.loadOptions(this.filterOptions.teams(), this.teamOptions);
+    this.loadOptions(this.filterOptions.runners(), this.runnerOptions);
+    this.loadOptions(this.filterOptions.tags(), this.tagOptions);
+
+    toObservable(this.projectQuery)
+      .pipe(
+        debounceTime(DEBOUNCE_MS),
+        distinctUntilChanged(),
+        switchMap((q) => this.filterOptions.projects(q).pipe(catchError(() => of([] as FilterOption[])))),
+        takeUntilDestroyed(),
+      )
+      .subscribe((o) => this.projectResults.set(o));
+
+    const query$ = combineLatest([
+      this.filters.filter$,
+      toObservable(this.scope),
+      toObservable(this.refresh),
+    ]).pipe(
+      debounceTime(DEBOUNCE_MS),
+      map(([f, scope]): Query | null => {
+        const err = this.filters.validate(f);
+        this.filterError.set(err);
+        return err || scope === null ? null : { f, scope };
+      }),
+      share(),
     );
-    this.notificationService.success('Report exported');
+
+    this.bind(query$, this.view, (q) => this.reports.load(q.scope, q.f));
+    this.bind(query$, this.tags, (q) => this.reports.tags(scopedFilter(q.f, q.scope)));
+
+    query$
+      .pipe(
+        switchMap((q) => {
+          if (!q) return of(asyncIdle<Page<Job>>());
+          this.setPage(1);
+          return this.pageRequest$.pipe(
+            switchMap((p) => toAsyncData(this.reports.searchJobs(scopedFilter(q.f, q.scope), p))),
+          );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe((v) => this.jobs.set(v));
+  }
+
+  private loadOptions(source: Observable<FilterOption[]>, target: WritableSignal<FilterOption[]>): void {
+    source
+      .pipe(
+        catchError(() => of([] as FilterOption[])),
+        takeUntilDestroyed(),
+      )
+      .subscribe((o) => target.set(o));
+  }
+
+  private bind<T>(
+    query$: Observable<Query | null>,
+    target: WritableSignal<AsyncData<T>>,
+    load: (q: Query) => Observable<T>,
+  ): void {
+    query$
+      .pipe(
+        switchMap((q) => (q ? toAsyncData(load(q)) : of(asyncIdle<T>()))),
+        takeUntilDestroyed(),
+      )
+      .subscribe((v) => target.set(v));
+  }
+
+  private setPage(page: number, perPage: number = this.jobsPageSize()): void {
+    this.jobsPage.set(page);
+    this.jobsPageSize.set(perPage);
+    this.pageRequest$.next({ page, per_page: perPage });
+  }
+
+  reload(): void {
+    this.refresh.update((n) => n + 1);
+  }
+
+  onPreset(p: TimePreset): void {
+    this.filters.applyPreset(p);
+  }
+
+  onRange(r: { from: Date; to: Date }): void {
+    this.filters.update(r);
+  }
+
+  onBucket(bucket: Bucket): void {
+    this.filters.update({ bucket });
+  }
+
+  onFilterChange(patch: Partial<ReportFilter>): void {
+    this.filters.update(patch);
+  }
+
+  onScopeKind(kind: ReportScopeKind): void {
+    this.scopeKind.set(kind);
+    this.scopeId.set(null);
+    this.selectedProject.set(null);
+  }
+
+  onScopeId(id: number | null): void {
+    this.scopeId.set(id);
+    if (this.scopeKind() === 'project') {
+      this.selectedProject.set(this.projectOptions().find((o) => o.value === id) ?? null);
+    }
+  }
+
+  onProjectSearch(q: string): void {
+    this.projectQuery.set(q);
+  }
+
+  onJobsPage(page: number): void {
+    this.setPage(page);
+  }
+
+  onJobsPageSize(size: number): void {
+    this.setPage(1, size);
+  }
+
+  export(format: 'csv' | 'json'): void {
+    const scope = this.scope();
+    if (this.exporting() || scope === null || this.filterError() !== null) return;
+    this.exporting.set(true);
+    this.reports.exportJobs(scopedFilter(this.filter(), scope), format).subscribe({
+      next: () => this.exporting.set(false),
+      error: (err: unknown) => {
+        this.exporting.set(false);
+        this.notification.error(errorMessage(err));
+      },
+    });
   }
 }
