@@ -1,44 +1,39 @@
-import { NgClass, NgFor, NgIf, TitleCasePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { CostGroupBy, CostReportGroup } from '../../../../core/api/api.types';
+import { DurationPipe } from '../../../../shared/pipes/duration.pipe';
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { DataTableComponent, TableColumn } from '../../../../shared/ui/tables/data-table.component';
-import { AggregateCost, CostBreakdown } from '../../models/cost.model';
+import { TableCellDirective } from '../../../../shared/ui/tables/table-cell.directive';
 
-interface BreakdownRow {
-  name: string;
-  cost: string;
-  delta: string;
-  deltaDirection: 'up' | 'down' | 'flat';
+interface BreakdownRow extends CostReportGroup {
+  rowId: number;
 }
 
 @Component({
   selector: 'app-cost-breakdown-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DataTableComponent, NgIf, NgFor, MoneyPipe, NgClass, TitleCasePipe],
+  imports: [DataTableComponent, TableCellDirective, MoneyPipe, DurationPipe],
   templateUrl: './cost-breakdown-table.component.html',
 })
 export class CostBreakdownTableComponent {
-  @Input() breakdown: CostBreakdown | null = null;
-  @Input() groupBy: 'team' | 'project' | 'runner' = 'team';
+  @Input() set groups(value: CostReportGroup[] | null) {
+    this.rows = (value ?? []).map((g, i) => ({ ...g, rowId: i }));
+  }
+  @Input() groupBy: CostGroupBy = 'team';
   @Input() loading = false;
 
-  readonly skeletonRows = Array(4).fill(0);
+  rows: BreakdownRow[] = [];
 
-  get activeRows(): AggregateCost[] {
-    if (!this.breakdown) return [];
-    const map: Record<string, AggregateCost[]> = {
-      team: this.breakdown.byTeam,
-      project: this.breakdown.byProject,
-      runner: this.breakdown.byRunner,
-    };
-    return map[this.groupBy] ?? [];
+  readonly columns: TableColumn<BreakdownRow>[] = [
+    { field: 'label', header: 'Name', cell: (r) => r.label || r.key || 'Total' },
+    { field: 'costs', header: 'Cost' },
+    { field: 'job_count', header: 'Jobs', cell: (r) => String(r.job_count ?? 0) },
+    { field: 'duration_seconds', header: 'Duration' },
+    { field: 'unpriced_jobs', header: 'Unpriced', cell: (r) => String(r.unpriced_jobs ?? 0) },
+  ];
+
+  get title(): string {
+    return this.groupBy === 'none' ? 'Cost Breakdown' : `Cost Breakdown by ${this.groupBy}`;
   }
-
-  trackByName = (_: number, item: AggregateCost) => item.name;
-  trackByIndex = (i: number) => i;
 }

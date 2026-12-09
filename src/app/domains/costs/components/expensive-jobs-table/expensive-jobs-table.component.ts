@@ -1,28 +1,42 @@
-import { NgIf, NgFor } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input,
-} from '@angular/core';
-import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
+import { NgIf } from '@angular/common';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { JobCost } from '../../../../core/api/api.types';
+import { APP_PATHS } from '../../../../core/config/app-paths';
 import { DurationPipe } from '../../../../shared/pipes/duration.pipe';
+import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { DataTableComponent, TableColumn } from '../../../../shared/ui/tables/data-table.component';
-import { ExpensiveJob } from '../../models/cost.model';
+import { TableCellDirective } from '../../../../shared/ui/tables/table-cell.directive';
+
+interface JobRow extends JobCost {
+  rowId: number;
+}
 
 @Component({
   selector: 'app-expensive-jobs-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DataTableComponent, NgIf, NgFor, MoneyPipe, DurationPipe],
+  imports: [DataTableComponent, TableCellDirective, NgIf, RouterLink, MoneyPipe, DurationPipe],
   templateUrl: './expensive-jobs-table.component.html',
 })
 export class ExpensiveJobsTableComponent {
-  @Input() jobs: ExpensiveJob[] | null = null;
+  /** Jobs of one currency, most expensive first. */
+  @Input() set jobs(value: JobCost[] | null) {
+    this.rows = (value ?? []).map((j, i) => ({ ...j, rowId: i }));
+  }
   @Input() loading = false;
 
-  readonly skeletonRows = Array(5).fill(0);
-  readonly skeletonCols = Array(6).fill(0);
+  rows: JobRow[] = [];
 
-  trackByJobId = (_: number, job: ExpensiveJob) => job.jobId;
-  trackByIndex = (i: number) => i;
+  readonly columns: TableColumn<JobRow>[] = [
+    { field: 'name', header: 'Job' },
+    { field: 'branch', header: 'Branch', cell: (r) => r.job?.branch ?? '—' },
+    { field: 'runner', header: 'Runner' },
+    { field: 'duration', header: 'Duration' },
+    { field: 'cost', header: 'Cost' },
+  ];
+
+  runnerLink(id: number): string {
+    return APP_PATHS.runner(id);
+  }
 }

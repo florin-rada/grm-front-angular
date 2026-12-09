@@ -1,42 +1,38 @@
 <div class="bg-white rounded-xl border border-gray-200 p-4">
   <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Most Expensive Jobs</h2>
 
-  <div class="overflow-x-auto rounded-lg border border-gray-200">
-    <table class="w-full text-sm text-left">
-      <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
-        <tr>
-          <th class="px-4 py-3 font-medium">Job ID</th>
-          <th class="px-4 py-3 font-medium">Pipeline</th>
-          <th class="px-4 py-3 font-medium">Project</th>
-          <th class="px-4 py-3 font-medium">Runner</th>
-          <th class="px-4 py-3 font-medium">Duration</th>
-          <th class="px-4 py-3 font-medium">Cost</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-gray-100 bg-white">
-        <ng-container *ngIf="loading">
-          <tr *ngFor="let i of skeletonRows; trackBy: trackByIndex" class="animate-pulse">
-            <td *ngFor="let c of skeletonCols; trackBy: trackByIndex" class="px-4 py-3">
-              <div class="h-4 bg-gray-200 rounded w-24"></div>
-            </td>
-          </tr>
-        </ng-container>
-
-        <ng-container *ngIf="!loading && jobs">
-          <tr *ngFor="let job of jobs; trackBy: trackByJobId" class="hover:bg-gray-50">
-            <td class="px-4 py-3 text-gray-700 font-mono text-xs">{{ job.jobId }}</td>
-            <td class="px-4 py-3 text-gray-700">{{ job.pipeline }}</td>
-            <td class="px-4 py-3 text-gray-700">{{ job.project }}</td>
-            <td class="px-4 py-3 text-gray-700">{{ job.runner }}</td>
-            <td class="px-4 py-3 text-gray-600">{{ job.durationSeconds | duration }}</td>
-            <td class="px-4 py-3 text-gray-800 font-medium">{{ (job.cost != null ? { currency: 'USD', amount: job.cost.toFixed(2) } : null) | money }}</td>
-          </tr>
-        </ng-container>
-
-        <tr *ngIf="!loading && (!jobs || jobs.length === 0)">
-          <td colspan="6" class="px-4 py-8 text-center text-gray-400 text-sm">No jobs available</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <app-data-table
+    idField="rowId"
+    [columns]="columns"
+    [data]="rows"
+    [loading]="loading"
+    [rowClickable]="false"
+    caption="Most expensive jobs"
+    emptyMessage="No priced jobs in this window."
+  >
+    <ng-template appTableCell="name" let-row>
+      <a
+        *ngIf="row.job?.web_url; else plainName"
+        [href]="row.job.web_url"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-blue-600 hover:underline"
+      >
+        {{ row.job?.name || '#' + row.job?.gitlab_job_id }}
+      </a>
+      <ng-template #plainName>{{ row.job?.name || '#' + row.job?.gitlab_job_id }}</ng-template>
+    </ng-template>
+    <ng-template appTableCell="runner" let-row>
+      <a
+        *ngIf="row.job?.runner_id !== undefined; else noRunner"
+        [routerLink]="runnerLink(row.job.runner_id)"
+        class="text-blue-600 hover:underline"
+      >
+        Runner #{{ row.job.runner_id }}
+      </a>
+      <ng-template #noRunner>—</ng-template>
+    </ng-template>
+    <ng-template appTableCell="duration" let-row>{{ row.job?.duration | duration }}</ng-template>
+    <ng-template appTableCell="cost" let-row>{{ row.cost | money }}</ng-template>
+  </app-data-table>
 </div>

@@ -1,0 +1,25 @@
+<div class="bg-white rounded-xl border border-gray-200 p-4">
+  <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-4">Top Runners by Cost</h2>
+
+  <app-data-table
+    idField="rowId"
+    [columns]="columns"
+    [data]="rows"
+    [loading]="loading"
+    [rowClickable]="false"
+    caption="Top runners by cost"
+    emptyMessage="No priced runners in this window."
+  >
+    <ng-template appTableCell="description" let-row>
+      <a
+        *ngIf="row.runner_id !== undefined; else plain"
+        [routerLink]="runnerLink(row.runner_id)"
+        class="text-blue-600 hover:underline"
+      >
+        {{ row.description || 'Runner #' + row.runner_id }}
+      </a>
+      <ng-template #plain>{{ row.description || '—' }}</ng-template>
+    </ng-template>
+    <ng-template appTableCell="cost" let-row>{{ row.cost | money }}</ng-template>
+  </app-data-table>
+</div>

@@ -1,41 +1,46 @@
-<div class="flex flex-wrap gap-3 items-center bg-white border border-gray-200 rounded-xl p-4">
-  <!-- Date range presets -->
-  <div class="flex items-center gap-1">
-    <button
-      *ngFor="let preset of datePresets; trackBy: trackByPreset"
-      type="button"
-      [ngClass]="[
-        'px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors',
-        activePreset === preset.value
-          ? 'bg-blue-600 text-white border-blue-600'
-          : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'
-      ]"
-      (click)="onPresetClick(preset.value)"
-    >
-      {{ preset.label }}
-    </button>
+<div class="flex flex-wrap items-end gap-4 bg-white border border-gray-200 rounded-xl p-4">
+  <div>
+    <app-time-window-filter
+      [from]="from"
+      [to]="to"
+      [bucket]="bucket"
+      [error]="error"
+      (preset)="preset.emit($event)"
+      (rangeChange)="rangeChange.emit($event)"
+      (bucketChange)="bucketChange.emit($event)"
+    ></app-time-window-filter>
   </div>
 
-  <!-- Team filter -->
-  <select
-    class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-    [value]="selectedTeam"
-    (change)="onTeamChange($any($event.target).value)"
-  >
-    <option value="">All Teams</option>
-    <option *ngFor="let team of teams; trackBy: trackByTeam" [value]="team">
-      {{ team }}
-    </option>
-  </select>
+  <label class="flex flex-col text-xs text-gray-600">
+    Group by
+    <select
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+      (change)="groupByChange.emit($any($event.target).value)"
+    >
+      <option
+        *ngFor="let g of groupings; trackBy: trackByValue"
+        [value]="g.value"
+        [selected]="g.value === groupBy"
+      >
+        {{ g.label }}
+      </option>
+    </select>
+  </label>
 
-  <!-- Group by -->
-  <select
-    class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-    [value]="selectedGroupBy"
-    (change)="onGroupByChange($any($event.target).value)"
-  >
-    <option value="team">Group by Team</option>
-    <option value="project">Group by Project</option>
-    <option value="runner">Group by Runner</option>
-  </select>
+  <label class="flex flex-col text-xs text-gray-600">
+    Team
+    <select
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+      (change)="onTeam($any($event.target).value)"
+    >
+      <option value="" [selected]="teamId === null">All teams</option>
+      <option
+        *ngFor="let t of teams; trackBy: trackByValue"
+        [value]="t.value"
+        [selected]="t.value === teamId"
+      >
+        {{ t.label }}
+      </option>
+    </select>
+  </label>
 </div>

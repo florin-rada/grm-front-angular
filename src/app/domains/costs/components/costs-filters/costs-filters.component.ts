@@ -1,65 +1,43 @@
-import { NgClass, NgFor, NgIf } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-} from '@angular/core';
-import { FilterBarComponent } from '../../../../shared/ui/filters/filter-bar.component';
-import { CostFilter } from '../../models/cost.model';
-
-type DatePreset = 'last7d' | 'last30d' | 'last90d';
+import { NgFor } from '@angular/common';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { Bucket, CostGroupBy } from '../../../../core/api/api.types';
+import { FilterOption } from '../../../../shared/models/filter.model';
+import { TimePreset } from '../../../../shared/models/report-filter.model';
+import { TimeWindowFilterComponent } from '../../../../shared/ui/filters/time-window-filter.component';
 
 @Component({
   selector: 'app-costs-filters',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FilterBarComponent, NgFor, NgClass, NgIf],
+  imports: [NgFor, TimeWindowFilterComponent],
   templateUrl: './costs-filters.component.html',
 })
 export class CostsFiltersComponent {
-  @Input() teams: string[] = [];
-  @Output() filterChange = new EventEmitter<CostFilter>();
+  @Input() from!: Date;
+  @Input() to!: Date;
+  @Input() bucket: Bucket = 'day';
+  @Input() groupBy: CostGroupBy = 'team';
+  @Input() teamId: number | null = null;
+  @Input() teams: FilterOption[] = [];
+  @Input() error: string | null = null;
 
-  activePreset: DatePreset = 'last30d';
-  selectedTeam = '';
-  selectedGroupBy: 'team' | 'project' | 'runner' = 'team';
+  @Output() preset = new EventEmitter<TimePreset>();
+  @Output() rangeChange = new EventEmitter<{ from: Date; to: Date }>();
+  @Output() bucketChange = new EventEmitter<Bucket>();
+  @Output() groupByChange = new EventEmitter<CostGroupBy>();
+  @Output() teamChange = new EventEmitter<number | null>();
 
-  readonly datePresets: { label: string; value: DatePreset }[] = [
-    { label: 'Last 7 days', value: 'last7d' },
-    { label: 'Last 30 days', value: 'last30d' },
-    { label: 'Last 90 days', value: 'last90d' },
+  readonly groupings: { value: CostGroupBy; label: string }[] = [
+    { value: 'team', label: 'Team' },
+    { value: 'project', label: 'Project' },
+    { value: 'runner', label: 'Runner' },
+    { value: 'tag', label: 'Tag' },
+    { value: 'none', label: 'None' },
   ];
 
-  trackByPreset = (_: number, p: { value: DatePreset }) => p.value;
-  trackByTeam = (_: number, t: string) => t;
+  trackByValue = (_: number, o: { value: string | number }) => o.value;
 
-  onPresetClick(preset: DatePreset): void {
-    this.activePreset = preset;
-    this.emitFilter();
-  }
-
-  onTeamChange(team: string): void {
-    this.selectedTeam = team;
-    this.emitFilter();
-  }
-
-  onGroupByChange(groupBy: 'team' | 'project' | 'runner'): void {
-    this.selectedGroupBy = groupBy;
-    this.emitFilter();
-  }
-
-  private emitFilter(): void {
-    const to = new Date();
-    const from = new Date();
-    const daysMap: Record<DatePreset, number> = { last7d: 7, last30d: 30, last90d: 90 };
-    from.setDate(to.getDate() - daysMap[this.activePreset]);
-
-    this.filterChange.emit({
-      dateRange: { from, to },
-      team: this.selectedTeam || undefined,
-      groupBy: this.selectedGroupBy,
-    });
+  onTeam(value: string): void {
+    this.teamChange.emit(value === '' ? null : Number(value));
   }
 }

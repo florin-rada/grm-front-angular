@@ -1,19 +1,25 @@
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
   <app-kpi-card
-    title="Utilization"
-    [value]="metrics ? metrics.utilization + '%' : null"
-    [loading]="loading"
-  ></app-kpi-card>
-
-  <app-kpi-card
-    title="Idle Cost"
-    [value]="metrics ? metrics.idleCostPercent + '%' : null"
+    title="Total Cost"
+    [value]="metrics ? (totals | money) : null"
     [loading]="loading"
   ></app-kpi-card>
 
   <app-kpi-card
     title="Avg Cost / Job"
-    [value]="metrics ? ((metrics.avgCostPerJob != null ? { currency: 'USD', amount: metrics.avgCostPerJob.toFixed(2) } : null) | money) : null"
+    [value]="metrics ? (metrics.costPerJob | money) : null"
+    [loading]="loading"
+  ></app-kpi-card>
+
+  <app-kpi-card
+    title="Avg Utilization"
+    [value]="utilization"
+    [loading]="loading"
+  ></app-kpi-card>
+
+  <app-kpi-card
+    title="Unpriced Jobs"
+    [value]="unpricedShare"
     [loading]="loading"
   ></app-kpi-card>
 </div>

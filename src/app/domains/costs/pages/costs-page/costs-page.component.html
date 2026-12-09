@@ -1,80 +1,112 @@
 <app-page-container pageTitle="Cost Intelligence">
-  <!-- Actions bar -->
-  <div class="flex items-center justify-between mb-4">
+  <div class="flex items-start justify-between gap-4 mb-4">
     <app-costs-filters
-      [teams]="knownTeams"
-      (filterChange)="onFilterChange($event)"
       class="flex-1"
+      [from]="filter().from"
+      [to]="filter().to"
+      [bucket]="filter().bucket"
+      [groupBy]="groupBy()"
+      [teamId]="teamId()"
+      [teams]="teamOptions()"
+      [error]="filterError()"
+      (preset)="onPreset($event)"
+      (rangeChange)="onRange($event)"
+      (bucketChange)="onBucket($event)"
+      (groupByChange)="onGroupBy($event)"
+      (teamChange)="onTeam($event)"
     ></app-costs-filters>
 
     <app-button
       variant="secondary"
       size="sm"
-      class="ml-4 shrink-0"
-      (click)="exportCosts()"
+      class="shrink-0"
+      [disabled]="filterError() !== null"
+      [loading]="exporting()"
+      (click)="exportCsv()"
     >
       Export CSV
     </app-button>
   </div>
 
-  <!-- Efficiency KPIs -->
   <div class="mb-6">
-    <app-error-state
-      *ngIf="efficiencyData.state === 'error'"
-      [message]="efficiencyData.error ?? 'Failed to load efficiency metrics'"
-      (retry)="loadAll()"
-    ></app-error-state>
-
-    <app-efficiency-panel
-      *ngIf="efficiencyData.state !== 'error'"
-      [metrics]="efficiencyData.data"
-      [loading]="efficiencyData.state === 'loading'"
-    ></app-efficiency-panel>
+    <app-unpriced-banner [count]="report().data?.unpriced_jobs ?? 0"></app-unpriced-banner>
   </div>
 
-  <!-- Cost Trend -->
   <div class="mb-6">
-    <app-error-state
-      *ngIf="trendData.state === 'error'"
-      [message]="trendData.error ?? 'Failed to load cost trend'"
-      (retry)="loadAll()"
-    ></app-error-state>
-
-    <app-costs-trend-chart
-      *ngIf="trendData.state !== 'error'"
-      [data]="trendData.data"
-      [loading]="trendData.state === 'loading'"
-    ></app-costs-trend-chart>
+    @if (report().state === 'error') {
+      <app-error-state [message]="report().error ?? 'Failed to load costs'" (retry)="reload()"></app-error-state>
+    } @else {
+      <app-efficiency-panel
+        [metrics]="efficiency()"
+        [totals]="report().data?.totals ?? null"
+        [loading]="report().state === 'loading'"
+      ></app-efficiency-panel>
+    }
   </div>
 
-  <!-- Cost Breakdown -->
   <div class="mb-6">
-    <app-error-state
-      *ngIf="breakdownData.state === 'error'"
-      [message]="breakdownData.error ?? 'Failed to load cost breakdown'"
-      (retry)="loadAll()"
-    ></app-error-state>
-
-    <app-cost-breakdown-table
-      *ngIf="breakdownData.state !== 'error'"
-      [breakdown]="breakdownData.data"
-      [groupBy]="currentFilter.groupBy ?? 'team'"
-      [loading]="breakdownData.state === 'loading'"
-    ></app-cost-breakdown-table>
+    @if (trend().state === 'error') {
+      <app-error-state [message]="trend().error ?? 'Failed to load the trend'" (retry)="reload()"></app-error-state>
+    } @else {
+      <app-costs-trend-chart [data]="trend().data" [loading]="trend().state === 'loading'"></app-costs-trend-chart>
+    }
   </div>
 
-  <!-- Expensive Jobs -->
   <div class="mb-6">
-    <app-error-state
-      *ngIf="expensiveJobsData.state === 'error'"
-      [message]="expensiveJobsData.error ?? 'Failed to load expensive jobs'"
-      (retry)="loadAll()"
-    ></app-error-state>
+    @if (anomalies().state === 'error') {
+      <app-error-state [message]="anomalies().error ?? 'Failed to load anomalies'" (retry)="reload()"></app-error-state>
+    } @else {
+      <app-anomalies-list [anomalies]="anomalies().data" [loading]="anomalies().state === 'loading'"></app-anomalies-list>
+    }
+  </div>
 
-    <app-expensive-jobs-table
-      *ngIf="expensiveJobsData.state !== 'error'"
-      [jobs]="expensiveJobsData.data"
-      [loading]="expensiveJobsData.state === 'loading'"
-    ></app-expensive-jobs-table>
+  <div class="mb-6">
+    @if (report().state === 'error') {
+      <app-error-state [message]="report().error ?? 'Failed to load costs'" (retry)="reload()"></app-error-state>
+    } @else {
+      <app-cost-breakdown-table
+        [groups]="report().data?.groups ?? null"
+        [groupBy]="groupBy()"
+        [loading]="report().state === 'loading'"
+      ></app-cost-breakdown-table>
+    }
+  </div>
+
+  @if (currencies().length > 1) {
+    <label class="flex items-center gap-2 mb-3 text-sm text-gray-600">
+      Currency for top lists
+      <select
+        class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
+        aria-label="Currency for top lists"
+        (change)="onCurrency($any($event.target).value)"
+      >
+        @for (c of currencies(); track c) {
+          <option [value]="c" [selected]="c === currency()">{{ c }}</option>
+        }
+      </select>
+    </label>
+  }
+
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+    <div>
+      @if (topJobs().state === 'error') {
+        <app-error-state [message]="topJobs().error ?? 'Failed to load jobs'" (retry)="reload()"></app-error-state>
+      } @else {
+        <app-expensive-jobs-table
+          [jobs]="jobsForCurrency()"
+          [loading]="topJobs().state === 'loading'"
+        ></app-expensive-jobs-table>
+      }
+    </div>
+    <div>
+      @if (topRunners().state === 'error') {
+        <app-error-state [message]="topRunners().error ?? 'Failed to load runners'" (retry)="reload()"></app-error-state>
+      } @else {
+        <app-top-runners-table
+          [runners]="runnersForCurrency()"
+          [loading]="topRunners().state === 'loading'"
+        ></app-top-runners-table>
+      }
+    </div>
   </div>
 </app-page-container>
