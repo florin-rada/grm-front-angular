@@ -1,5 +1,5 @@
 import { NgFor, NgIf } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { ApiError } from '../../../../core/api/api-error';
 import { GitlabRunner, RegisterRunnerInput, TeamSummary } from '../../../../core/api/api.types';
 import { APP_PATHS } from '../../../../core/config/app-paths';
@@ -15,7 +15,7 @@ import { InlineErrorComponent } from '../../../../shared/ui/states/inline-error.
   imports: [NgIf, NgFor, ModalComponent, ButtonComponent, InlineErrorComponent],
   templateUrl: './register-runner-dialog.component.html',
 })
-export class RegisterRunnerDialogComponent {
+export class RegisterRunnerDialogComponent implements OnChanges {
   @Input() open = false;
   @Input() candidates: AsyncData<GitlabRunner[]> | null = null;
   /** Teams the caller administers (the personal team is offered separately). */
@@ -31,6 +31,11 @@ export class RegisterRunnerDialogComponent {
   selectedId: number | null = null;
   teamValue = '';
   isShared = false;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['open'] && !this.open) this.reset();
+    if (changes['candidates'] && !this.isSelectable(this.selectedId)) this.selectedId = null;
+  }
 
   get teamOptions(): TeamSummary[] {
     return this.teams.filter((t) => t.team?.id !== undefined && !t.team.is_personal);
@@ -52,8 +57,21 @@ export class RegisterRunnerDialogComponent {
     if (!this.isRegistered(r) && r.id !== undefined) this.selectedId = r.id;
   }
 
+  private reset(): void {
+    this.selectedId = null;
+    this.teamValue = '';
+    this.isShared = false;
+  }
+
+  /** True when the id is a candidate that is not yet registered. */
+  private isSelectable(id: number | null): boolean {
+    if (id === null) return true;
+    const c = this.candidates?.data?.find((r) => r.id === id);
+    return c !== undefined && !this.isRegistered(c);
+  }
+
   submit(): void {
-    if (this.selectedId === null || this.busy) return;
+    if (this.selectedId === null || this.busy || !this.isSelectable(this.selectedId)) return;
     this.submitted.emit({
       gitlab_runner_id: this.selectedId,
       team_id: this.teamValue === '' ? null : Number(this.teamValue),

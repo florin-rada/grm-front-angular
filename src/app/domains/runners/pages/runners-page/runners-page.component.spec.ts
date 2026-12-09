@@ -197,4 +197,25 @@ describe('RunnersPageComponent', () => {
     expect(text()).toContain('No runners yet. Add one from GitLab.');
     expect(buttonByText('Add runner')).toBeDefined();
   });
+
+  it('resolve failures 404 and 422 are surfaced as error notifications', () => {
+    setup();
+    const n = TestBed.inject(NotificationService) as unknown as { error: ReturnType<typeof vi.fn> };
+    insights.resolve.mockReturnValue(throwError(() => new ApiError(404, 'not_found', 'gone')));
+    fixture.componentInstance.select(runner());
+    fixture.componentInstance.onResolveInsight(4);
+    insights.resolve.mockReturnValue(throwError(() => new ApiError(422, 'validation_failed', 'bad')));
+    fixture.componentInstance.onResolveInsight(4);
+    expect(n.error).toHaveBeenCalledWith('gone');
+    expect(n.error).toHaveBeenCalledWith('bad');
+  });
+
+  it('a 412 from the GitLab runner list shows the Open settings link in the dialog', () => {
+    setup();
+    svc.listFromGitlab.mockReturnValue(throwError(() => new ApiError(412, 'gitlab_credentials_missing', 'Add a token')));
+    fixture.componentInstance.openRegister();
+    fixture.detectChanges();
+    const link = Array.from(el().querySelectorAll('a')).find((a) => a.textContent?.includes('Open settings'));
+    expect(link?.getAttribute('href')).toBe('/settings?tab=gitlab');
+  });
 });

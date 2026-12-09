@@ -18,7 +18,9 @@ export class RunnerEditFormComponent {
   private original: RunnerView = {};
 
   @Input({ required: true }) set runner(r: RunnerView) {
+    const sameRunner = this.original.id !== undefined && this.original.id === r.id;
     this.original = r;
+    if (sameRunner) return; // keep unsaved edits when the same runner is refreshed
     this.form.reset({
       description: r.description ?? '',
       tags: (r.tags ?? []).join(', '),

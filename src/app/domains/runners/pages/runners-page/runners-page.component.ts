@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, catchError, of, switchMap } from 'rxjs';
+import { Observable, Subject, catchError, of, switchMap, throwError } from 'rxjs';
 import { ApiError, errorMessage } from '../../../../core/api/api-error';
 import {
   DEFAULT_PAGE,
@@ -34,6 +34,16 @@ import { RunnerInsightsService } from '../../services/runner-insights.service';
 import { RunnersService } from '../../services/runners.service';
 
 const NO_PAT_HINT = 'Add a GitLab personal access token in Settings to edit or pause runners.';
+
+function tapError<T>(fn: (err: unknown) => void) {
+  return (source: Observable<T>): Observable<T> =>
+    source.pipe(
+      catchError((err: unknown) => {
+        fn(err);
+        return throwError(() => err);
+      }),
+    );
+}
 
 function toApiError(err: unknown): ApiError {
   return err instanceof ApiError ? err : new ApiError(0, 'unknown', errorMessage(err));
@@ -118,7 +128,14 @@ export class RunnersPageComponent {
 
     this.candidatesLoad$
       .pipe(
-        switchMap(() => toAsyncData(this.runnersService.listFromGitlab())),
+        switchMap(() => {
+          this.registerError.set(null);
+          return toAsyncData(
+            this.runnersService.listFromGitlab().pipe(
+              tapError((err) => this.registerError.set(toApiError(err))),
+            ),
+          );
+        }),
         takeUntilDestroyed(),
       )
       .subscribe((d) => this.candidates.set(d));
@@ -191,7 +208,7 @@ export class RunnersPageComponent {
         if (err instanceof ApiError && err.status === 409) {
           this.notification.info('Already resolved.');
           this.reloadInsights();
-        } else if (err instanceof ApiError && err.status === 403) {
+        } else if (err instanceof ApiError && [403, 404, 422].includes(err.status)) {
           this.notification.error(err.message);
         }
       },

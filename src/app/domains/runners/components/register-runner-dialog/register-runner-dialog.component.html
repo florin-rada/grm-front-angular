@@ -10,7 +10,7 @@
       Loading runners from GitLab...
     </p>
     <div *ngIf="candidates?.state === 'error'" class="text-sm text-red-600">
-      {{ candidates?.error }}
+      <span *ngIf="!error">{{ candidates?.error }}</span>
       <button type="button" class="ml-2 underline" (click)="retry.emit()">Retry</button>
     </div>
     <p *ngIf="candidates?.state === 'success' && candidates?.data?.length === 0" class="text-sm text-gray-500">
