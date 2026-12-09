@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AuthService } from './auth.service';
 import { SessionStore } from './session.store';
+import { TeamMembershipService } from './team-membership.service';
 import { APP_CONFIG } from '../tokens/app-config.token';
 
 const ME = {
@@ -68,6 +69,14 @@ describe('AuthService', () => {
     auth.logout().subscribe({ error: () => undefined });
     http.expectOne({ method: 'POST', url: '/api/v1/auth/logout' }).flush({}, { status: 500, statusText: 'Err' });
     expect(store.isAuthenticated()).toBe(false);
+  });
+
+  it('logout clears team memberships', () => {
+    const membership = TestBed.inject(TeamMembershipService);
+    const spy = vi.spyOn(membership, 'clear');
+    auth.logout().subscribe();
+    http.expectOne({ method: 'POST', url: '/api/v1/auth/logout' }).flush({});
+    expect(spy).toHaveBeenCalled();
   });
 
   it('loginWithKeycloak posts then refreshes the session', () => {

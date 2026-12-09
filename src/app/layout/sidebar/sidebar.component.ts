@@ -6,6 +6,7 @@ import {
   Output,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { APP_PATHS } from '../../core/config/app-paths';
 
 interface NavItem {
   label: string;
@@ -26,13 +27,13 @@ export class SidebarComponent {
   collapsed = false;
 
   readonly navItems: NavItem[] = [
-    { label: 'Dashboard', route: '/dashboard', icon: '▣' },
-    { label: 'Runners', route: '/runners', icon: '⚙' },
-    { label: 'Costs', route: '/costs', icon: '💰' },
-    { label: 'Insights', route: '/insights', icon: '💡' },
-    { label: 'Reports', route: '/reports', icon: '📊' },
-    { label: 'Settings', route: '/settings', icon: '⚙️' },
-    { label: 'Teams', route: '/teams', icon: '👥' },
+    { label: 'Dashboard', route: APP_PATHS.dashboard, icon: '▣' },
+    { label: 'Runners', route: APP_PATHS.runners, icon: '⚙' },
+    { label: 'Costs', route: APP_PATHS.costs, icon: '💰' },
+    { label: 'Insights', route: APP_PATHS.insights, icon: '💡' },
+    { label: 'Reports', route: APP_PATHS.reports, icon: '📊' },
+    { label: 'Settings', route: APP_PATHS.settings, icon: '⚙️' },
+    { label: 'Teams', route: APP_PATHS.teams, icon: '👥' },
   ];
 
   trackByRoute = (_: number, item: NavItem) => item.route;

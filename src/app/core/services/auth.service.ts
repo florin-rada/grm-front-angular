@@ -5,6 +5,7 @@ import { KeycloakLoginInput, KeycloakRegisterInput, MeResponse } from '../api/ap
 import { SKIP_AUTH_REDIRECT, SKIP_ERROR_TOAST } from '../api/http-context';
 import { ApiClientService } from './api-client.service';
 import { SessionStore } from './session.store';
+import { TeamMembershipService } from './team-membership.service';
 
 const RETURN_URL_KEY = 'grm.returnUrl';
 const DEFAULT_RETURN_URL = '/dashboard';
@@ -13,6 +14,7 @@ const DEFAULT_RETURN_URL = '/dashboard';
 export class AuthService {
   private readonly api = inject(ApiClientService);
   private readonly store = inject(SessionStore);
+  private readonly membership = inject(TeamMembershipService);
 
   ensureSession(): Observable<boolean> {
     if (this.store.isAuthenticated()) return of(true);
@@ -56,6 +58,7 @@ export class AuthService {
       map(() => void 0),
       finalize(() => {
         this.store.clear();
+        this.membership.clear();
         this.store.markChecked();
       }),
     );

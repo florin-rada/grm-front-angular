@@ -67,6 +67,12 @@ describe('App Routes', () => {
       expect(router.url).toBe('/dashboard');
     });
 
+    it('navigating to /auth/login redirects to /dashboard', async () => {
+      const { harness, router } = await setup(true);
+      await harness.navigateByUrl('/auth/login');
+      expect(router.url).toBe('/dashboard');
+    });
+
     it('navigating to /nonexistent redirects to /dashboard', async () => {
       const { harness, router } = await setup(true);
       await harness.navigateByUrl('/nonexistent');
@@ -75,6 +81,12 @@ describe('App Routes', () => {
   });
 
   describe('when user is NOT authenticated', () => {
+    it('navigating to /costs redirects to login with returnUrl', async () => {
+      const { harness, router } = await setup(false);
+      await harness.navigateByUrl('/costs');
+      expect(router.url).toBe('/auth/login?returnUrl=%2Fcosts');
+    });
+
     it('navigating to /auth/login resolves without redirect', async () => {
       const { harness, router } = await setup(false);
       await harness.navigateByUrl('/auth/login');
