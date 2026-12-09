@@ -1,0 +1,131 @@
+<app-page-container [pageTitle]="title()">
+  @if (loading()) {
+    <p class="text-sm text-gray-500">Loading runner...</p>
+  } @else if (notFound()) {
+    <div class="flex flex-col items-center py-16 text-center">
+      <p class="text-sm text-gray-700 mb-4">{{ notFoundMessage }}</p>
+      <a [routerLink]="runnersLink" class="text-sm font-medium text-blue-600 hover:underline">Back to runners</a>
+    </div>
+  } @else if (loadError(); as err) {
+    <app-error-state [message]="err.message" (retry)="retry()"></app-error-state>
+  } @else if (runner(); as r) {
+    <a [routerLink]="runnersLink" class="inline-block mb-4 text-sm text-blue-600 hover:underline">All runners</a>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-4 mb-6">
+      <app-runner-summary [runner]="r"></app-runner-summary>
+    </div>
+
+    @if (canAdmin()) {
+      <section aria-labelledby="runner-manage-heading" class="bg-white rounded-xl border border-gray-200 p-4 mb-6 space-y-3">
+        <h2 id="runner-manage-heading" class="text-sm font-semibold text-gray-700">Manage</h2>
+        @if (writeBlockedReason(); as hint) {
+          <p class="text-sm text-amber-700" role="note">{{ hint }}</p>
+        }
+        <app-inline-error
+          [message]="writeError()?.message ?? null"
+          [linkLabel]="missingCredentials() ? 'Open settings' : undefined"
+          [linkTo]="missingCredentials() ? settingsLink : undefined"
+        ></app-inline-error>
+        <div>
+          <app-button
+            variant="secondary"
+            [disabled]="saving() || writeBlockedReason() !== null"
+            [attr.title]="writeBlockedReason()"
+            (click)="onPauseToggle()"
+          >
+            {{ r.paused ? 'Resume runner' : 'Pause runner' }}
+          </app-button>
+        </div>
+        <app-runner-edit-form
+          [runner]="r"
+          [saving]="saving()"
+          [disabled]="writeBlockedReason() !== null"
+          (save)="onSave($event)"
+        ></app-runner-edit-form>
+      </section>
+    }
+
+    <app-tabs [tabs]="tabs" [active]="activeTab()" (activeChange)="onTab($event)"></app-tabs>
+
+    <div class="pt-4">
+      @switch (activeTab()) {
+        @case ('jobs') {
+          <app-job-search-form [search]="jobSearch()" (searchChange)="onJobSearch($event)"></app-job-search-form>
+          @if (jobs().state === 'error') {
+            <app-error-state [message]="jobs().error ?? 'Failed to load jobs'" (retry)="onJobsPage(jobsPaging().page)"></app-error-state>
+          } @else {
+            <app-jobs-table
+              [jobs]="jobs().data"
+              [loading]="jobs().state === 'loading' || jobs().state === 'idle'"
+              [page]="jobsPaging().page"
+              [pageSize]="jobsPaging().per_page"
+              (pageChange)="onJobsPage($event)"
+              (pageSizeChange)="onJobsPageSize($event)"
+            ></app-jobs-table>
+          }
+        }
+        @case ('pipelines') {
+          @if (pipelines().state === 'error') {
+            <app-error-state [message]="pipelines().error ?? 'Failed to load pipelines'" (retry)="onPipelinesPage(pipelinesPaging().page)"></app-error-state>
+          } @else {
+            <app-pipelines-table
+              [pipelines]="pipelines().data"
+              [loading]="pipelines().state === 'loading' || pipelines().state === 'idle'"
+              [page]="pipelinesPaging().page"
+              [pageSize]="pipelinesPaging().per_page"
+              (searchChange)="onPipelineSearch($event)"
+              (pipelineSelect)="openPipeline($event)"
+              (pageChange)="onPipelinesPage($event)"
+              (pageSizeChange)="onPipelinesPageSize($event)"
+            ></app-pipelines-table>
+          }
+        }
+        @case ('insights') {
+          @if (insights()?.state === 'error') {
+            <p role="alert" class="text-sm text-red-600">{{ insights()?.error }}</p>
+          } @else {
+            <app-insights-feed
+              [insights]="insights()?.data ?? null"
+              [loading]="insights() === null || insights()?.state === 'loading' || insights()?.state === 'idle'"
+              [canResolve]="canAdmin()"
+              [resolvingId]="resolvingId()"
+              emptyMessage="No open insights for this runner."
+              (resolve)="onResolveInsight($event)"
+            ></app-insights-feed>
+          }
+        }
+        @case ('report') {
+          <div class="mb-4">
+            <app-time-window-filter
+              [from]="filter().from"
+              [to]="filter().to"
+              [bucket]="filter().bucket"
+              [error]="filterError()"
+              (preset)="onPreset($event)"
+              (rangeChange)="onRange($event)"
+              (bucketChange)="onBucket($event)"
+            ></app-time-window-filter>
+          </div>
+          @if (report().state === 'error') {
+            <app-error-state [message]="report().error ?? 'Failed to load the report'" (retry)="reloadReport()"></app-error-state>
+          } @else {
+            <div class="mb-6">
+              <app-reports-summary [summary]="reportSummary()" [loading]="report().state === 'loading'"></app-reports-summary>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 p-4">
+              <h3 class="text-sm font-semibold text-gray-700 mb-4">Jobs and failures</h3>
+              <app-line-chart
+                [data]="reportVolume()"
+                [loading]="report().state === 'loading'"
+                xAxisLabel="Time bucket"
+                yAxisLabel="Jobs"
+              ></app-line-chart>
+            </div>
+          }
+        }
+      }
+    </div>
+  }
+</app-page-container>
+
+<app-pipeline-drawer [open]="pipelineOpen()" [detail]="pipelineDetail()" (closed)="closePipeline()"></app-pipeline-drawer>

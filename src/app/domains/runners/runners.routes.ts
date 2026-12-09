@@ -8,4 +8,11 @@ export const RUNNERS_ROUTES: Routes = [
         (m) => m.RunnersPageComponent
       ),
   },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./pages/runner-detail-page/runner-detail-page.component').then(
+        (m) => m.RunnerDetailPageComponent
+      ),
+  },
 ];
