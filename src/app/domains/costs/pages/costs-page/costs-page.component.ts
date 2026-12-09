@@ -3,7 +3,6 @@ import {
   Component,
   WritableSignal,
   computed,
-  inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -67,12 +66,8 @@ interface Query {
   templateUrl: './costs-page.component.html',
 })
 export class CostsPageComponent {
-  private readonly costs = inject(CostsService);
-  private readonly filters = inject(FiltersService);
-  private readonly notification = inject(NotificationService);
-  private readonly filterOptions = inject(FilterOptionsService);
 
-  readonly filter = this.filters.filter;
+  readonly filter: FiltersService['filter'];
   readonly groupBy = signal<CostGroupBy>('team');
   readonly filterError = signal<string | null>(null);
   readonly teamOptions = signal<FilterOption[]>([]);
@@ -118,7 +113,13 @@ export class CostsPageComponent {
     return c === null ? [] : (this.topRunners().data?.[c] ?? []);
   });
 
-  constructor() {
+  constructor(
+    private readonly costs: CostsService,
+    private readonly filters: FiltersService,
+    private readonly notification: NotificationService,
+    private readonly filterOptions: FilterOptionsService,
+  ) {
+    this.filter = this.filters.filter;
     this.filterOptions
       .teams()
       .pipe(

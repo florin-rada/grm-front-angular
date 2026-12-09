@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnChanges, computed, inject, numberAttribute, signal, viewChild, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnChanges, computed, numberAttribute, signal, viewChild, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
@@ -70,12 +70,6 @@ const SHOWN_STATUSES = new Set([403, 404, 409, 422]);
   templateUrl: './team-detail-page.component.html',
 })
 export class TeamDetailPageComponent implements OnChanges {
-  private readonly teamsService = inject(TeamsService);
-  private readonly rules = inject(TeamRulesService);
-  private readonly notification = inject(NotificationService);
-  private readonly router = inject(Router);
-  private readonly session = inject(SessionStore);
-  private readonly filterOptions = inject(FilterOptionsService);
   private readonly team$ = new Subject<void>();
   private readonly members$ = new Subject<void>();
   private readonly runners$ = new Subject<void>();
@@ -165,7 +159,14 @@ export class TeamDetailPageComponent implements OnChanges {
     }
   });
 
-  constructor() {
+  constructor(
+    private readonly teamsService: TeamsService,
+    private readonly rules: TeamRulesService,
+    private readonly notification: NotificationService,
+    private readonly router: Router,
+    private readonly session: SessionStore,
+    private readonly filterOptions: FilterOptionsService,
+  ) {
     this.team$
       .pipe(
         switchMap(() => toAsyncData(this.teamsService.get(this.id))),

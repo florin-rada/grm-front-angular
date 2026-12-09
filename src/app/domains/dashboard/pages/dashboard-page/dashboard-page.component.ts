@@ -3,7 +3,6 @@ import {
   Component,
   WritableSignal,
   computed,
-  inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -74,15 +73,9 @@ const INSIGHTS_LIMIT = 5;
   templateUrl: './dashboard-page.component.html',
 })
 export class DashboardPageComponent {
-  private readonly dashboard = inject(DashboardService);
-  private readonly costs = inject(CostsService);
-  private readonly insightsService = inject(InsightsService);
-  private readonly filters = inject(FiltersService);
-  private readonly filterOptions = inject(FilterOptionsService);
-  private readonly calc = inject(CostCalculationService);
 
   readonly paths = APP_PATHS;
-  readonly filter = this.filters.filter;
+  readonly filter: FiltersService['filter'];
   readonly filterError = computed(() => this.filters.validate(this.filter()));
   readonly teamId = computed(() => this.filter().team_ids[0] ?? null);
   readonly teamOptions = signal<FilterOption[]>([]);
@@ -148,7 +141,15 @@ export class DashboardPageComponent {
 
   readonly utilizationEmpty = computed(() => (this.utilization().data?.runners.length ?? 0) === 0);
 
-  constructor() {
+  constructor(
+    private readonly dashboard: DashboardService,
+    private readonly costs: CostsService,
+    private readonly insightsService: InsightsService,
+    private readonly filters: FiltersService,
+    private readonly filterOptions: FilterOptionsService,
+    private readonly calc: CostCalculationService,
+  ) {
+    this.filter = this.filters.filter;
     this.filterOptions
       .teams()
       .pipe(

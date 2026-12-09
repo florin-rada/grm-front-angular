@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, catchError, of, switchMap, throwError } from 'rxjs';
 import { ApiError, errorMessage } from '../../../../core/api/api-error';
@@ -66,12 +66,6 @@ function toApiError(err: unknown): ApiError {
   templateUrl: './runners-page.component.html',
 })
 export class RunnersPageComponent {
-  private readonly runnersService = inject(RunnersService);
-  private readonly insightsService = inject(RunnerInsightsService);
-  private readonly notification = inject(NotificationService);
-  private readonly permission = inject(PermissionService);
-  private readonly session = inject(SessionStore);
-  private readonly filterOptions = inject(FilterOptionsService);
 
   private readonly reload$ = new Subject<void>();
   private readonly drawerLoad$ = new Subject<number>();
@@ -104,7 +98,14 @@ export class RunnersPageComponent {
   readonly isEmpty = computed(() => this.data().state === 'success' && (this.data().data?.items.length ?? 0) === 0);
   readonly hasFilter = computed(() => Object.keys(this.filter()).length > 0);
 
-  constructor() {
+  constructor(
+    private readonly runnersService: RunnersService,
+    private readonly insightsService: RunnerInsightsService,
+    private readonly notification: NotificationService,
+    private readonly permission: PermissionService,
+    private readonly session: SessionStore,
+    private readonly filterOptions: FilterOptionsService,
+  ) {
     this.reload$
       .pipe(
         switchMap(() => toAsyncData(this.runnersService.list(this.filter(), this.paging()))),

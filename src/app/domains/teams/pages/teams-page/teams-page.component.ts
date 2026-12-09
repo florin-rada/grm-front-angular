@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Subject, switchMap } from 'rxjs';
@@ -33,9 +33,6 @@ import { TeamsService } from '../../services/teams.service';
   templateUrl: './teams-page.component.html',
 })
 export class TeamsPageComponent {
-  private readonly teamsService = inject(TeamsService);
-  private readonly notification = inject(NotificationService);
-  private readonly router = inject(Router);
   private readonly reload$ = new Subject<void>();
 
   readonly paging = signal<PageRequest>({ ...DEFAULT_PAGE });
@@ -44,7 +41,11 @@ export class TeamsPageComponent {
   readonly saving = signal(false);
   readonly formError = signal<string | null>(null);
 
-  constructor() {
+  constructor(
+    private readonly teamsService: TeamsService,
+    private readonly notification: NotificationService,
+    private readonly router: Router,
+  ) {
     this.reload$
       .pipe(
         switchMap(() => toAsyncData(this.teamsService.list(this.paging()))),

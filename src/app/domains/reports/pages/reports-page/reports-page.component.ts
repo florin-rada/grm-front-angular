@@ -3,7 +3,6 @@ import {
   Component,
   WritableSignal,
   computed,
-  inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -85,13 +84,8 @@ function scopedFilter(f: ReportFilter, scope: ReportScope): ReportFilter {
   templateUrl: './reports-page.component.html',
 })
 export class ReportsPageComponent {
-  private readonly reports = inject(ReportsService);
-  private readonly aggregation = inject(AggregationService);
-  private readonly filters = inject(FiltersService);
-  private readonly filterOptions = inject(FilterOptionsService);
-  private readonly notification = inject(NotificationService);
 
-  readonly filter = this.filters.filter;
+  readonly filter: FiltersService['filter'];
   readonly filterError = signal<string | null>(null);
 
   readonly scopeKind = signal<ReportScopeKind>('all');
@@ -149,7 +143,14 @@ export class ReportsPageComponent {
   });
   readonly showBreakdown = computed(() => this.scopeKind() === 'team' || this.scopeKind() === 'project');
 
-  constructor() {
+  constructor(
+    private readonly reports: ReportsService,
+    private readonly aggregation: AggregationService,
+    private readonly filters: FiltersService,
+    private readonly filterOptions: FilterOptionsService,
+    private readonly notification: NotificationService,
+  ) {
+    this.filter = this.filters.filter;
     this.loadOptions(this.filterOptions.teams(), this.teamOptions);
     this.loadOptions(this.filterOptions.runners(), this.runnerOptions);
     this.loadOptions(this.filterOptions.tags(), this.tagOptions);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Input, computed, inject, numberAttribute, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Input, computed, numberAttribute, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { EMPTY, Observable, Subject, catchError, combineLatest, distinctUntilChanged, filter, map, of, switchMap } from 'rxjs';
@@ -84,17 +84,6 @@ function toApiError(err: unknown): ApiError {
   templateUrl: './runner-detail-page.component.html',
 })
 export class RunnerDetailPageComponent {
-  private readonly runnersService = inject(RunnersService);
-  private readonly jobsService = inject(RunnerJobsService);
-  private readonly insightsService = inject(RunnerInsightsService);
-  private readonly reports = inject(ReportsService);
-  private readonly aggregation = inject(AggregationService);
-  private readonly filters = inject(FiltersService);
-  private readonly state = inject(RunnerStateService);
-  private readonly notification = inject(NotificationService);
-  private readonly permission = inject(PermissionService);
-  private readonly session = inject(SessionStore);
-  private readonly destroyRef = inject(DestroyRef);
 
   private readonly runnerLoad$ = new Subject<number>();
   private readonly jobsLoad$ = new Subject<void>();
@@ -114,7 +103,7 @@ export class RunnerDetailPageComponent {
 
   readonly tabs = TABS;
   readonly activeTab = signal<TabKey>('jobs');
-  readonly filter = this.filters.filter;
+  readonly filter: FiltersService['filter'];
   readonly filterError = computed(() => this.filters.validate(this.filter()));
   readonly settingsLink = APP_PATHS.settingsTab('gitlab');
   readonly runnersLink = APP_PATHS.runners;
@@ -166,7 +155,20 @@ export class RunnerDetailPageComponent {
     return v ? this.aggregation.volumeSeries(v.series, this.filter().bucket) : null;
   });
 
-  constructor() {
+  constructor(
+    private readonly runnersService: RunnersService,
+    private readonly jobsService: RunnerJobsService,
+    private readonly insightsService: RunnerInsightsService,
+    private readonly reports: ReportsService,
+    private readonly aggregation: AggregationService,
+    private readonly filters: FiltersService,
+    private readonly state: RunnerStateService,
+    private readonly notification: NotificationService,
+    private readonly permission: PermissionService,
+    private readonly session: SessionStore,
+    private readonly destroyRef: DestroyRef,
+  ) {
+    this.filter = this.filters.filter;
     this.runnerLoad$
       .pipe(
         switchMap((id) => {

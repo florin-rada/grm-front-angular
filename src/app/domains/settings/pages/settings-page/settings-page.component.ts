@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, Signal, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { computed } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -79,23 +79,8 @@ function parseTab(v: string | null): SettingsTab {
   templateUrl: './settings-page.component.html',
 })
 export class SettingsPageComponent {
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly costService = inject(CostModelsService);
-  private readonly alertService = inject(AlertRulesService);
-  private readonly gitlabService = inject(GitlabAccessService);
-  private readonly ownershipService = inject(OwnershipService);
-  private readonly validation = inject(SettingsValidationService);
-  private readonly permissions = inject(PermissionService);
-  private readonly membership = inject(TeamMembershipService);
-  private readonly filterOptions = inject(FilterOptionsService);
-  private readonly notification = inject(NotificationService);
-
   readonly tabItems = TABS;
-  readonly tab = toSignal(this.route.queryParamMap.pipe(map((p) => parseTab(p.get('tab')))), {
-    initialValue: DEFAULT_TAB,
-  });
+  readonly tab: Signal<SettingsTab>;
 
   // --- lookups -------------------------------------------------------------
   readonly teamNames = computed(() => {
@@ -143,7 +128,7 @@ export class SettingsPageComponent {
   readonly alertError = signal<string | null>(null);
 
   // --- gitlab --------------------------------------------------------------
-  readonly gitlabStatus = this.gitlabService.status;
+  readonly gitlabStatus: GitlabAccessService['status'];
   readonly patBusy = signal(false);
   readonly patError = signal<string | null>(null);
 
@@ -158,7 +143,24 @@ export class SettingsPageComponent {
   readonly pendingDelete = signal<{ kind: DeleteKind; id: number | null } | null>(null);
   readonly deleting = signal(false);
 
-  constructor() {
+  constructor(
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private readonly destroyRef: DestroyRef,
+    private readonly costService: CostModelsService,
+    private readonly alertService: AlertRulesService,
+    private readonly gitlabService: GitlabAccessService,
+    private readonly ownershipService: OwnershipService,
+    private readonly validation: SettingsValidationService,
+    private readonly permissions: PermissionService,
+    private readonly membership: TeamMembershipService,
+    private readonly filterOptions: FilterOptionsService,
+    private readonly notification: NotificationService,
+  ) {
+    this.tab = toSignal(this.route.queryParamMap.pipe(map((p) => parseTab(p.get('tab')))), {
+      initialValue: DEFAULT_TAB,
+    });
+    this.gitlabStatus = this.gitlabService.status;
     this.costReload$
       .pipe(
         switchMap(() => toAsyncData(this.costService.list({}, this.costPaging()))),
