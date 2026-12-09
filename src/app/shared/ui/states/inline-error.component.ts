@@ -16,7 +16,8 @@ import { RouterLink } from '@angular/router';
       {{ message }}
       <a
         *ngIf="linkLabel && linkTo"
-        [routerLink]="linkTo"
+        [routerLink]="linkPath"
+        [queryParams]="linkQuery"
         class="ml-2 font-medium underline hover:text-red-900"
       >
         {{ linkLabel }}
@@ -28,4 +29,14 @@ export class InlineErrorComponent {
   @Input() message: string | null = null;
   @Input() linkLabel?: string;
   @Input() linkTo?: string;
+
+  /** `linkTo` may carry a query string (e.g. `/settings?tab=gitlab`); routerLink needs it split off. */
+  get linkPath(): string {
+    return (this.linkTo ?? '').split('?')[0];
+  }
+
+  get linkQuery(): Record<string, string> | null {
+    const q = (this.linkTo ?? '').split('?')[1];
+    return q ? Object.fromEntries(new URLSearchParams(q)) : null;
+  }
 }

@@ -1,18 +1,21 @@
-export interface Runner {
-  id: string;
-  name: string;
-  status: 'active' | 'idle' | 'offline' | 'paused';
-  tags: string[];
-  team: string;
-  lastJobAt: string; // ISO string
-  costMtd: number;
-  ipAddress: string;
-  version: string;
+export type RunnerDisplayStatus = 'paused' | 'online' | 'offline' | 'stale' | 'never_contacted' | 'unknown';
+
+export type RunnerStatusFilter = 'online' | 'offline' | 'stale' | 'never_contacted';
+
+export interface RunnerListFilter {
+  team_id?: number;
+  tag?: string;
+  status?: RunnerStatusFilter;
+  online?: boolean;
 }
 
-export interface RunnerFilter {
-  status?: string;
-  team?: string;
-  tag?: string;
-  search?: string;
+/** Editable fields of a runner as the edit form holds them (tags already parsed). */
+export interface RunnerEditForm {
+  description: string;
+  tags: string[];
+  run_untagged: boolean;
+  locked: boolean;
+  /** Seconds; null when empty. */
+  maximum_timeout: number | null;
+  sync_active: boolean;
 }

@@ -1,0 +1,50 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="space-y-3" novalidate>
+  <fieldset [disabled]="disabled" class="space-y-3">
+    <div>
+      <label for="runner-description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+      <textarea
+        id="runner-description"
+        formControlName="description"
+        rows="2"
+        maxlength="1000"
+        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+      ></textarea>
+    </div>
+    <div>
+      <label for="runner-tags" class="block text-sm font-medium text-gray-700 mb-1">Tags (comma-separated)</label>
+      <textarea
+        id="runner-tags"
+        formControlName="tags"
+        rows="2"
+        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+      ></textarea>
+      <p *ngIf="tagsError" class="mt-1 text-xs text-red-600">{{ tagsError }}</p>
+    </div>
+    <div>
+      <label for="runner-timeout" class="block text-sm font-medium text-gray-700 mb-1">Maximum timeout (seconds)</label>
+      <input
+        id="runner-timeout"
+        type="number"
+        min="0"
+        step="1"
+        formControlName="maximum_timeout"
+        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+      />
+      <p *ngIf="form.controls.maximum_timeout.invalid" class="mt-1 text-xs text-red-600">
+        Enter a whole number of seconds, 0 or more.
+      </p>
+    </div>
+    <label class="flex items-center gap-2 text-sm text-gray-700">
+      <input type="checkbox" formControlName="run_untagged" /> Run untagged jobs
+    </label>
+    <label class="flex items-center gap-2 text-sm text-gray-700">
+      <input type="checkbox" formControlName="locked" /> Locked to current project
+    </label>
+    <label class="flex items-center gap-2 text-sm text-gray-700">
+      <input type="checkbox" formControlName="sync_active" /> Synchronize jobs from GitLab
+    </label>
+  </fieldset>
+  <div class="flex justify-end">
+    <app-button type="submit" [loading]="saving" [disabled]="!canSubmit">Save changes</app-button>
+  </div>
+</form>

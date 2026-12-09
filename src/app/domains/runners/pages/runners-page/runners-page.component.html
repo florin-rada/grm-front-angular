@@ -1,39 +1,58 @@
 <app-page-container pageTitle="Runners">
-  <div class="space-y-4">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-4">
     <app-runner-filters
-      [teams]="teamNames"
+      [teams]="teamOptions()"
+      [filter]="filter()"
       (filterChange)="onFilterChange($event)"
     ></app-runner-filters>
-
-    <app-page-spinner *ngIf="runnersData.state === 'loading'"></app-page-spinner>
-
-    <app-error-state
-      *ngIf="runnersData.state === 'error'"
-      [message]="runnersData.error ?? 'Failed to load runners'"
-      (retry)="loadRunners()"
-    ></app-error-state>
-
-    <app-runner-table
-      *ngIf="runnersData.state !== 'error'"
-      [runners]="runnersData.data?.items ?? []"
-      [loading]="isLoadingRunners"
-      [total]="runnersData.data?.total ?? 0"
-      [page]="pagination.page"
-      [pageSize]="pagination.pageSize"
-      (runnerSelect)="onRunnerSelect($event)"
-      (pageChange)="onPageChange($event)"
-      (sortChange)="onSortChange($event)"
-    ></app-runner-table>
+    <app-button (click)="openRegister()">Add runner</app-button>
   </div>
+
+  @if (data().state === 'error') {
+    <app-error-state [message]="data().error ?? 'Failed to load runners'" (retry)="load()"></app-error-state>
+  } @else if (isEmpty() && !hasFilter()) {
+    <div class="flex flex-col items-center">
+      <app-empty-state message="No runners yet. Add one from GitLab."></app-empty-state>
+      <app-button (click)="openRegister()">Add runner</app-button>
+    </div>
+  } @else {
+    <app-runner-table
+      [runners]="data().data?.items ?? []"
+      [loading]="data().state === 'loading' || data().state === 'idle'"
+      [total]="data().data?.total ?? 0"
+      [page]="paging().page"
+      [pageSize]="paging().per_page"
+      emptyMessage="No runners match these filters."
+      (runnerSelect)="select($event)"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-runner-table>
+  }
 </app-page-container>
 
 <app-runner-drawer
-  [runner]="selectedRunner"
-  [open]="drawerOpen"
-  [insights]="runnerInsights.data"
-  [insightsLoading]="runnerInsights.state === 'loading'"
-  (closed)="drawerOpen = false"
-  (pause)="onPause($event)"
-  (unpause)="onUnpause($event)"
-  (tagsUpdated)="onTagsUpdated($event)"
+  [runner]="selected()"
+  [open]="selected() !== null"
+  [canAdmin]="canAdmin()"
+  [writeBlockedReason]="writeBlockedReason()"
+  [insights]="insights()"
+  [latestJobs]="latestJobs()"
+  [saving]="saving()"
+  [error]="editError()"
+  [resolvingId]="resolvingId()"
+  (closed)="close()"
+  (pauseToggle)="onPauseToggle($event)"
+  (save)="onSave($event)"
+  (resolveInsight)="onResolveInsight($event)"
 ></app-runner-drawer>
+
+<app-register-runner-dialog
+  [open]="registerOpen()"
+  [candidates]="candidates()"
+  [teams]="adminTeams()"
+  [busy]="registering()"
+  [error]="registerError()"
+  (submitted)="onRegister($event)"
+  (cancelled)="closeRegister()"
+  (retry)="loadCandidates()"
+></app-register-runner-dialog>

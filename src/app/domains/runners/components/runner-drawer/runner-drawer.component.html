@@ -1,46 +1,74 @@
-<app-drawer
-  [title]="runner?.name ?? 'Runner details'"
-  [open]="open"
-  (closed)="closed.emit()"
->
-  <div class="space-y-4">
-    <app-runner-summary
-      [runner]="runner"
-      [insights]="insights"
-      [loading]="insightsLoading"
-    ></app-runner-summary>
+<app-drawer [title]="title" [open]="open" (closed)="closed.emit()">
+  <div *ngIf="runner" class="space-y-6">
+    <app-runner-summary [runner]="runner"></app-runner-summary>
 
-    <div *ngIf="runner" class="border-t border-gray-100 pt-4 space-y-3">
-      <!-- Pause / Unpause -->
+    <a *ngIf="detailsLink" [routerLink]="detailsLink" class="inline-block text-sm font-medium text-blue-600 hover:underline">
+      View details
+    </a>
+
+    <section aria-labelledby="runner-insights-heading" class="border-t border-gray-100 pt-4">
+      <h3 id="runner-insights-heading" class="text-sm font-semibold text-gray-700 mb-3">Open insights</h3>
+      <p *ngIf="insights?.state === 'error'" class="text-sm text-red-600">{{ insights?.error }}</p>
+      <app-insights-feed
+        *ngIf="insights?.state !== 'error'"
+        [insights]="insights?.data ?? null"
+        [loading]="insights === null || insights.state === 'loading' || insights.state === 'idle'"
+        [canResolve]="canAdmin"
+        [resolvingId]="resolvingId"
+        emptyMessage="No open insights for this runner."
+        (resolve)="resolveInsight.emit($event)"
+      ></app-insights-feed>
+    </section>
+
+    <section aria-labelledby="runner-jobs-heading" class="border-t border-gray-100 pt-4">
+      <h3 id="runner-jobs-heading" class="text-sm font-semibold text-gray-700 mb-3">Latest jobs</h3>
+      <p *ngIf="latestJobs?.state === 'loading'" class="text-sm text-gray-500">Loading jobs...</p>
+      <p *ngIf="latestJobs?.state === 'error'" class="text-sm text-red-600">{{ latestJobs?.error }}</p>
+      <p *ngIf="latestJobs?.state === 'success' && latestJobs?.data?.length === 0" class="text-sm text-gray-500">
+        No jobs yet.
+      </p>
+      <ul *ngIf="latestJobs?.data as jobs" class="space-y-2">
+        <li *ngFor="let job of jobs" class="flex items-center justify-between gap-2 text-sm">
+          <div class="min-w-0">
+            <a
+              *ngIf="job.web_url; else plainName"
+              [href]="job.web_url"
+              target="_blank"
+              rel="noopener"
+              class="text-blue-600 hover:underline truncate"
+            >{{ job.name }}</a>
+            <ng-template #plainName><span class="truncate">{{ job.name }}</span></ng-template>
+            <div class="text-xs text-gray-500">{{ job.branch || '—' }} · {{ job.created_at | relativeTime }}</div>
+          </div>
+          <app-status-badge [status]="job.status ?? ''"></app-status-badge>
+        </li>
+      </ul>
+    </section>
+
+    <section *ngIf="canAdmin" aria-labelledby="runner-edit-heading" class="border-t border-gray-100 pt-4 space-y-3">
+      <h3 id="runner-edit-heading" class="text-sm font-semibold text-gray-700">Manage</h3>
+      <p *ngIf="writeBlockedReason" class="text-sm text-amber-700" role="note">{{ writeBlockedReason }}</p>
+      <app-inline-error
+        [message]="error?.message ?? null"
+        [linkLabel]="missingCredentials ? 'Open settings' : undefined"
+        [linkTo]="missingCredentials ? settingsLink : undefined"
+      ></app-inline-error>
       <div>
         <app-button
-          *ngIf="runner.status !== 'paused'"
           variant="secondary"
-          (clicked)="pause.emit(runner.id)"
+          [disabled]="saving || writeBlockedReason !== null"
+          [attr.title]="writeBlockedReason"
+          (click)="onPause()"
         >
-          Pause Runner
-        </app-button>
-        <app-button
-          *ngIf="runner.status === 'paused'"
-          variant="primary"
-          (clicked)="unpause.emit(runner.id)"
-        >
-          Unpause Runner
+          {{ runner.paused ? 'Resume runner' : 'Pause runner' }}
         </app-button>
       </div>
-
-      <!-- Tags edit -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Tags (comma-separated)</label>
-        <textarea
-          class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-          rows="2"
-          [formControl]="tagsControl"
-        ></textarea>
-        <div class="mt-2">
-          <app-button variant="primary" (clicked)="onSaveTags()">Save Tags</app-button>
-        </div>
-      </div>
-    </div>
+      <app-runner-edit-form
+        [runner]="runner"
+        [saving]="saving"
+        [disabled]="writeBlockedReason !== null"
+        (save)="onSave($event)"
+      ></app-runner-edit-form>
+    </section>
   </div>
 </app-drawer>

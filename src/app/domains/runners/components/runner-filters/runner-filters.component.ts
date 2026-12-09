@@ -1,93 +1,50 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  Output,
-  SimpleChanges,
-} from '@angular/core';
-import { FilterBarComponent } from '../../../../shared/ui/filters/filter-bar.component';
-import { ActiveFilter, FilterDefinition } from '../../../../shared/models/filter.model';
-import { RunnerFilter } from '../../models/runner.model';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { NgFor } from '@angular/common';
+import { FilterOption } from '../../../../shared/models/filter.model';
+import { RunnerListFilter, RunnerStatusFilter } from '../../models/runner.model';
+
+const STATUSES: RunnerStatusFilter[] = ['online', 'offline', 'stale', 'never_contacted'];
 
 @Component({
   selector: 'app-runner-filters',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FilterBarComponent],
+  imports: [NgFor],
   templateUrl: './runner-filters.component.html',
 })
-export class RunnerFiltersComponent implements OnChanges {
-  @Input() teams: string[] = [];
-  @Output() filterChange = new EventEmitter<RunnerFilter>();
+export class RunnerFiltersComponent {
+  @Input() teams: FilterOption[] = [];
+  @Input() filter: RunnerListFilter = {};
+  @Output() filterChange = new EventEmitter<RunnerListFilter>();
 
-  filterDefinitions: FilterDefinition[] = [];
-  activeFilters: ActiveFilter[] = [];
+  readonly statuses = STATUSES;
 
-  private readonly baseFilters: FilterDefinition[] = [
-    {
-      field: 'status',
-      label: 'Status',
-      type: 'select',
-      options: [
-        { label: 'All', value: '' },
-        { label: 'Active', value: 'active' },
-        { label: 'Idle', value: 'idle' },
-        { label: 'Offline', value: 'offline' },
-        { label: 'Paused', value: 'paused' },
-      ],
-    },
-  ];
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['teams']) {
-      this.filterDefinitions = [
-        ...this.baseFilters,
-        {
-          field: 'team',
-          label: 'Team',
-          type: 'select',
-          options: [
-            { label: 'All Teams', value: '' },
-            ...this.teams.map(t => ({ label: t, value: t })),
-          ],
-        },
-        {
-          field: 'search',
-          label: 'Search runners...',
-          type: 'text',
-        },
-      ];
-    }
+  label(status: string): string {
+    const t = status.replace(/_/g, ' ');
+    return t.charAt(0).toUpperCase() + t.slice(1);
   }
 
-  onFilterChange(activeFilter: ActiveFilter): void {
-    const idx = this.activeFilters.findIndex(f => f.field === activeFilter.field);
-    if (idx >= 0) {
-      this.activeFilters = [
-        ...this.activeFilters.slice(0, idx),
-        activeFilter,
-        ...this.activeFilters.slice(idx + 1),
-      ];
-    } else {
-      this.activeFilters = [...this.activeFilters, activeFilter];
-    }
-    this.emitFilter();
+  onTeam(value: string): void {
+    this.emit({ team_id: value === '' ? undefined : Number(value) });
   }
 
-  onClearAll(): void {
-    this.activeFilters = [];
-    this.filterChange.emit({});
+  onTag(value: string): void {
+    this.emit({ tag: value.trim() === '' ? undefined : value.trim() });
   }
 
-  private emitFilter(): void {
-    const filter: RunnerFilter = {};
-    for (const af of this.activeFilters) {
-      if (af.value) {
-        (filter as Record<string, string | number>)[af.field] = af.value;
-      }
+  onStatus(value: string): void {
+    this.emit({ status: value === '' ? undefined : (value as RunnerStatusFilter) });
+  }
+
+  onOnline(checked: boolean): void {
+    this.emit({ online: checked ? true : undefined });
+  }
+
+  private emit(patch: Partial<RunnerListFilter>): void {
+    const next: RunnerListFilter = { ...this.filter, ...patch };
+    for (const k of Object.keys(next) as (keyof RunnerListFilter)[]) {
+      if (next[k] === undefined) delete next[k];
     }
-    this.filterChange.emit(filter);
+    this.filterChange.emit(next);
   }
 }

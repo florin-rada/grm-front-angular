@@ -1,12 +1,20 @@
 <div>
   <app-data-table
     [columns]="columns"
-    [data]="runners ?? []"
+    [data]="runners"
     [loading]="loading"
     idField="id"
-    emptyMessage="No runners found"
-    (rowClick)="runnerSelect.emit($any($event))"
-  ></app-data-table>
+    caption="Runners"
+    [emptyMessage]="emptyMessage"
+    (rowClick)="runnerSelect.emit(asRunner($event))"
+  >
+    <ng-template appTableCell="status" let-row>
+      <app-status-badge [status]="state.displayStatus(asRunner(row))"></app-status-badge>
+    </ng-template>
+    <ng-template appTableCell="contacted_at" let-row>
+      {{ asRunner(row).contacted_at | relativeTime }}
+    </ng-template>
+  </app-data-table>
 
   <app-pagination
     *ngIf="total > 0"
@@ -14,5 +22,6 @@
     [page]="page"
     [pageSize]="pageSize"
     (pageChange)="pageChange.emit($event)"
+    (pageSizeChange)="pageSizeChange.emit($event)"
   ></app-pagination>
 </div>

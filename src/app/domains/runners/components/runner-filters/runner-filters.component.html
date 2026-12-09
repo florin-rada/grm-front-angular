@@ -1,6 +1,47 @@
-<app-filter-bar
-  [filters]="filterDefinitions"
-  [activeFilters]="activeFilters"
-  (filterChange)="onFilterChange($event)"
-  (filterClear)="onClearAll()"
-></app-filter-bar>
+<div class="flex flex-wrap items-end gap-4" role="search" aria-label="Runner filters">
+  <div>
+    <label for="runner-filter-team" class="block text-xs font-medium text-gray-600 mb-1">Team</label>
+    <select
+      id="runner-filter-team"
+      class="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+      (change)="onTeam($any($event.target).value)"
+    >
+      <option value="" [selected]="filter.team_id === undefined">All teams</option>
+      <option *ngFor="let t of teams" [value]="t.value" [selected]="filter.team_id === t.value">{{ t.label }}</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="runner-filter-tag" class="block text-xs font-medium text-gray-600 mb-1">Tag</label>
+    <input
+      id="runner-filter-tag"
+      type="text"
+      class="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+      placeholder="e.g. docker"
+      [value]="filter.tag ?? ''"
+      (change)="onTag($any($event.target).value)"
+    />
+  </div>
+
+  <div>
+    <label for="runner-filter-status" class="block text-xs font-medium text-gray-600 mb-1">Status</label>
+    <select
+      id="runner-filter-status"
+      class="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+      (change)="onStatus($any($event.target).value)"
+    >
+      <option value="" [selected]="filter.status === undefined">All statuses</option>
+      <option *ngFor="let s of statuses" [value]="s" [selected]="filter.status === s">{{ label(s) }}</option>
+    </select>
+  </div>
+
+  <label class="flex items-center gap-2 text-sm text-gray-700 pb-2">
+    <input
+      id="runner-filter-online"
+      type="checkbox"
+      [checked]="filter.online === true"
+      (change)="onOnline($any($event.target).checked)"
+    />
+    Online only
+  </label>
+</div>

@@ -1,27 +1,19 @@
 import { NgFor, NgIf } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input,
-} from '@angular/core';
-import { StatusBadgeComponent } from '../../../../shared/ui/badges/status-badge.component';
-import { InsightsFeedComponent } from '../../../insights/components/insights-feed/insights-feed.component';
-import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
+import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import { RunnerView } from '../../../../core/api/api.types';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
-import { Runner } from '../../models/runner.model';
-import { InsightView } from '../../../insights';
+import { StatusBadgeComponent } from '../../../../shared/ui/badges/status-badge.component';
+import { RunnerStateService } from '../../services/runner-state.service';
 
 @Component({
   selector: 'app-runner-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, NgFor, StatusBadgeComponent, InsightsFeedComponent, MoneyPipe, RelativeTimePipe],
+  imports: [NgIf, NgFor, StatusBadgeComponent, RelativeTimePipe],
   templateUrl: './runner-summary.component.html',
 })
 export class RunnerSummaryComponent {
-  @Input() runner: Runner | null = null;
-  @Input() insights: InsightView[] | null = null;
-  @Input() loading = false;
+  readonly state = inject(RunnerStateService);
 
-  trackByTag = (_: number, tag: string) => tag;
+  @Input({ required: true }) runner!: RunnerView;
 }
