@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, Input, computed, inject, numberAttribute, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Input, computed, inject, numberAttribute, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { EMPTY, Observable, Subject, catchError, combineLatest, map, of, switchMap } from 'rxjs';
+import { EMPTY, Observable, Subject, catchError, combineLatest, distinctUntilChanged, filter, map, of, switchMap } from 'rxjs';
 import { ApiError, errorMessage } from '../../../../core/api/api-error';
 import {
   Bucket,
@@ -29,12 +29,8 @@ import { ErrorStateComponent } from '../../../../shared/ui/states/error-state.co
 import { InlineErrorComponent } from '../../../../shared/ui/states/inline-error.component';
 import { TabItem, TabsComponent } from '../../../../shared/ui/tabs/tabs.component';
 import { toAsyncData } from '../../../../shared/utils/async-state';
-import { InsightView } from '../../../insights';
-import { InsightsFeedComponent } from '../../../insights/components/insights-feed/insights-feed.component';
-import { ReportView } from '../../../reports/models/report.model';
-import { AggregationService } from '../../../reports/services/aggregation.service';
-import { ReportsService } from '../../../reports/services/reports.service';
-import { ReportsSummaryComponent } from '../../../reports/components/reports-summary/reports-summary.component';
+import { InsightView, InsightsFeedComponent } from '../../../insights';
+import { AggregationService, ReportView, ReportsService, ReportsSummaryComponent } from '../../../reports';
 import { JobSearchFormComponent } from '../../components/job-search-form/job-search-form.component';
 import { JobsTableComponent } from '../../components/jobs-table/jobs-table.component';
 import { PipelineDrawerComponent } from '../../components/pipeline-drawer/pipeline-drawer.component';
@@ -98,6 +94,7 @@ export class RunnerDetailPageComponent {
   private readonly notification = inject(NotificationService);
   private readonly permission = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly runnerLoad$ = new Subject<number>();
   private readonly jobsLoad$ = new Subject<void>();
@@ -105,6 +102,7 @@ export class RunnerDetailPageComponent {
   private readonly insightsLoad$ = new Subject<void>();
   private readonly pipelineLoad$ = new Subject<number>();
   private readonly reportRefresh = signal(0);
+  private readonly reportEpoch = signal(0);
 
   readonly runnerId = signal<number | null>(null);
 
@@ -152,6 +150,7 @@ export class RunnerDetailPageComponent {
     const r = this.runner();
     return r !== null && this.permission.canAdminRunner(r);
   });
+  readonly runnerLoaded = computed(() => this.runner() !== null);
   readonly writeBlockedReason = computed(() => (this.session.gitlab()?.has_pat ? null : NO_PAT_HINT));
   readonly missingCredentials = computed(
     () => this.writeError()?.status === 412 || this.writeError()?.code === 'gitlab_credentials_missing',
@@ -229,21 +228,28 @@ export class RunnerDetailPageComponent {
       )
       .subscribe((d) => this.insights.set(d));
 
-    const reportQuery$ = combineLatest([
+    // Keyed on runner id, loaded flag and filter window only: a write to the runner or a tab switch
+    // never refetches; re-entering the tab with the same key keeps the loaded report.
+    combineLatest([
       toObservable(this.runnerId),
+      toObservable(this.runnerLoaded),
       toObservable(this.activeTab),
       this.filters.filter$,
       toObservable(this.reportRefresh),
-      toObservable(this.runner),
-    ]);
-    reportQuery$
+      toObservable(this.reportEpoch),
+    ])
       .pipe(
-        switchMap(([id, tab, f, , r]): Observable<AsyncData<ReportView>> => {
-          if (id === null || tab !== 'report' || r === null || this.filters.validate(f) !== null) {
-            return of(asyncIdle<ReportView>());
-          }
-          return toAsyncData(this.reports.load({ kind: 'runner', id }, f));
-        }),
+        filter(([id, loaded, tab, f]) => id !== null && loaded && tab === 'report' && this.filters.validate(f) === null),
+        distinctUntilChanged(
+          (a, b) =>
+            a[0] === b[0] &&
+            a[3].from.getTime() === b[3].from.getTime() &&
+            a[3].to.getTime() === b[3].to.getTime() &&
+            a[3].bucket === b[3].bucket &&
+            a[4] === b[4] &&
+            a[5] === b[5],
+        ),
+        switchMap(([id, , , f]) => toAsyncData(this.reports.load({ kind: 'runner', id: id as number }, f))),
         takeUntilDestroyed(),
       )
       .subscribe((d) => this.report.set(d));
@@ -261,6 +267,8 @@ export class RunnerDetailPageComponent {
     this.pipelineDetail.set(null);
     this.insights.set(null);
     this.writeError.set(null);
+    this.report.set(asyncIdle());
+    this.reportEpoch.update((n) => n + 1);
   }
 
   onTab(key: string): void {
@@ -273,6 +281,10 @@ export class RunnerDetailPageComponent {
   retry(): void {
     const id = this.runnerId();
     if (id !== null) this.runnerLoad$.next(id);
+  }
+
+  retryInsights(): void {
+    this.insightsLoad$.next();
   }
 
   reloadReport(): void {
@@ -348,7 +360,10 @@ export class RunnerDetailPageComponent {
 
   onResolveInsight(id: number): void {
     this.resolvingId.set(id);
-    this.insightsService.resolve(id).subscribe({
+    this.insightsService
+      .resolve(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: () => {
         this.resolvingId.set(null);
         this.notification.success('Insight resolved.');
@@ -369,7 +384,7 @@ export class RunnerDetailPageComponent {
   private write(request: Observable<RunnerView>, success: string): void {
     this.saving.set(true);
     this.writeError.set(null);
-    request.subscribe({
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (updated) => {
         this.saving.set(false);
         this.runner.set(updated);

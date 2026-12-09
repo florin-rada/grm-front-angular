@@ -10,8 +10,7 @@ import { StatusBadgeComponent } from '../../../../shared/ui/badges/status-badge.
 import { ButtonComponent } from '../../../../shared/ui/buttons/button.component';
 import { DrawerComponent } from '../../../../shared/ui/drawers/drawer.component';
 import { InlineErrorComponent } from '../../../../shared/ui/states/inline-error.component';
-import { InsightsFeedComponent } from '../../../insights/components/insights-feed/insights-feed.component';
-import { InsightView } from '../../../insights';
+import { InsightView, InsightsFeedComponent } from '../../../insights';
 import { RunnerStateService } from '../../services/runner-state.service';
 import { RunnerEditFormComponent } from '../runner-edit-form/runner-edit-form.component';
 import { RunnerSummaryComponent } from '../runner-summary/runner-summary.component';

@@ -7,7 +7,7 @@ import { RunnerDetailPageComponent } from './runner-detail-page.component';
 import { RunnersService } from '../../services/runners.service';
 import { RunnerJobsService } from '../../services/runner-jobs.service';
 import { RunnerInsightsService } from '../../services/runner-insights.service';
-import { ReportsService } from '../../../reports/services/reports.service';
+import { ReportsService } from '../../../reports';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { PermissionService } from '../../../../core/services/permission.service';
 import { SessionStore } from '../../../../core/services/session.store';
@@ -140,6 +140,40 @@ describe('RunnerDetailPageComponent', () => {
     expect(filter.from).toEqual(f.from);
     expect(filter.to).toEqual(f.to);
     expect(text()).toContain('Failure Rate');
+  });
+
+  it('does not refetch the report after a pause or a tab round trip', () => {
+    setup();
+    tab('Report').click();
+    fixture.detectChanges();
+    expect(reports.load).toHaveBeenCalledTimes(1);
+    runners.pause.mockReturnValue(of(runner({ paused: true })));
+    btn('Pause runner')!.click();
+    fixture.detectChanges();
+    tab('Jobs').click();
+    fixture.detectChanges();
+    tab('Report').click();
+    fixture.detectChanges();
+    expect(reports.load).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries a failed insights load', () => {
+    setup();
+    insights.open.mockReturnValueOnce(throwError(() => new Error('boom')));
+    tab('Insights').click();
+    fixture.detectChanges();
+    expect(text()).toContain('boom');
+    insights.open.mockReturnValue(of([]));
+    btn('Retry')!.click();
+    fixture.detectChanges();
+    expect(insights.open).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the server message when resolving an insight is forbidden', () => {
+    setup();
+    insights.resolve.mockReturnValue(throwError(() => new ApiError(403, 'forbidden', 'Not allowed')));
+    fixture.componentInstance.onResolveInsight(9);
+    expect(TestBed.inject(NotificationService).error).toHaveBeenCalledWith('Not allowed');
   });
 
   it('loads open insights on the Insights tab', () => {
