@@ -31,7 +31,7 @@ export class RunnerTableComponent {
     { field: 'name', header: 'Runner' },
     { field: 'status', header: 'Status' },
     { field: 'team', header: 'Team' },
-    { field: 'costMtd', header: 'Cost MTD', sortable: true },
+    { field: 'costMtd', header: 'Cost MTD' },
     { field: 'lastJobAt', header: 'Last Job' },
   ];
 

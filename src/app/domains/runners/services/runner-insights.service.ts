@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { delay } from 'rxjs/operators';
-import { InsightsEngineService } from '../../../shared/services/insights-engine.service';
+import { InsightsEngineService } from '../../insights/services/insights-engine.service';
 import { Insight } from '../../insights/models/insight.model';
 
 @Injectable({ providedIn: 'root' })

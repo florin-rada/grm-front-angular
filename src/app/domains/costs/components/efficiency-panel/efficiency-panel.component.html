@@ -13,7 +13,7 @@
 
   <app-kpi-card
     title="Avg Cost / Job"
-    [value]="metrics ? (metrics.avgCostPerJob | costFormat) : null"
+    [value]="metrics ? ((metrics.avgCostPerJob != null ? { currency: 'USD', amount: metrics.avgCostPerJob.toFixed(2) } : null) | money) : null"
     [loading]="loading"
   ></app-kpi-card>
 </div>

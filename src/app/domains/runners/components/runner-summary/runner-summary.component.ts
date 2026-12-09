@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { StatusBadgeComponent } from '../../../../shared/ui/badges/status-badge.component';
 import { InsightsFeedComponent } from '../../../insights/components/insights-feed/insights-feed.component';
-import { CostFormatPipe } from '../../../../shared/pipes/cost-format.pipe';
+import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { Runner } from '../../models/runner.model';
 import { Insight } from '../../../insights/models/insight.model';
@@ -15,7 +15,7 @@ import { Insight } from '../../../insights/models/insight.model';
   selector: 'app-runner-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, NgFor, StatusBadgeComponent, InsightsFeedComponent, CostFormatPipe, RelativeTimePipe],
+  imports: [NgIf, NgFor, StatusBadgeComponent, InsightsFeedComponent, MoneyPipe, RelativeTimePipe],
   templateUrl: './runner-summary.component.html',
 })
 export class RunnerSummaryComponent {

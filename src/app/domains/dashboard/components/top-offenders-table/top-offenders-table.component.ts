@@ -7,14 +7,14 @@ import {
   Output,
 } from '@angular/core';
 import { DataTableComponent, TableColumn } from '../../../../shared/ui/tables/data-table.component';
-import { CostFormatPipe } from '../../../../shared/pipes/cost-format.pipe';
+import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { TopOffender } from '../../models/dashboard.model';
 
 @Component({
   selector: 'app-top-offenders-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, DataTableComponent, CostFormatPipe],
+  imports: [NgIf, DataTableComponent, MoneyPipe],
   templateUrl: './top-offenders-table.component.html',
 })
 export class TopOffendersTableComponent {
@@ -25,7 +25,7 @@ export class TopOffendersTableComponent {
   readonly columns: TableColumn[] = [
     { field: 'runnerName', header: 'Runner' },
     { field: 'team', header: 'Team' },
-    { field: 'cost', header: 'Cost MTD', sortable: true },
+    { field: 'cost', header: 'Cost MTD' },
     { field: 'jobCount', header: 'Jobs' },
   ];
 

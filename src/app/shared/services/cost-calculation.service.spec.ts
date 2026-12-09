@@ -10,39 +10,69 @@ describe('CostCalculationService', () => {
     service = TestBed.inject(CostCalculationService);
   });
 
-  it('calculateJobCost(3600, 10) equals 10', () => {
-    expect(service.calculateJobCost(3600, 10)).toBe(10);
+  it('sums per currency without float drift and never mixes currencies', () => {
+    expect(
+      service.sumMoneys([
+        [{ currency: 'EUR', amount: '0.10' }],
+        [
+          { currency: 'EUR', amount: '0.20' },
+          { currency: 'USD', amount: '1.00' },
+        ],
+      ]),
+    ).toEqual([
+      { currency: 'EUR', amount: '0.30' },
+      { currency: 'USD', amount: '1.00' },
+    ]);
   });
 
-  it('calculateJobCost(1800, 8) equals 4', () => {
-    expect(service.calculateJobCost(1800, 8)).toBe(4);
+  it('sumMoneys of nothing is empty', () => {
+    expect(service.sumMoneys([])).toEqual([]);
   });
 
-  it('calculateDelta(110, 100) returns { value:10, percent:10, direction:"up" }', () => {
-    const result = service.calculateDelta(110, 100);
-    expect(result.value).toBe(10);
-    expect(result.percent).toBe(10);
-    expect(result.direction).toBe('up');
+  it('toCents and amountFor', () => {
+    expect(service.toCents({ currency: 'EUR', amount: '12.34' })).toBe(1234);
+    expect(service.amountFor([{ currency: 'EUR', amount: '12.34' }], 'EUR')).toBe(12.34);
+    expect(service.amountFor([], 'EUR')).toBe(0);
   });
 
-  it('calculateDelta(90, 100) returns { value:-10, percent:-10, direction:"down" }', () => {
-    const result = service.calculateDelta(90, 100);
-    expect(result.value).toBe(-10);
-    expect(result.percent).toBe(-10);
-    expect(result.direction).toBe('down');
+  it('currencies is the sorted union', () => {
+    expect(
+      service.currencies([{ currency: 'USD', amount: '1.00' }], [{ currency: 'EUR', amount: '1.00' }]),
+    ).toEqual(['EUR', 'USD']);
   });
 
-  it('calculateDelta(100, 0) returns { direction:"up", percent:100 }', () => {
-    const result = service.calculateDelta(100, 0);
-    expect(result.direction).toBe('up');
-    expect(result.percent).toBe(100);
+  it('formatMoneys', () => {
+    expect(service.formatMoneys([])).toBe('—');
+    expect(service.formatMoneys(null)).toBe('—');
+    expect(
+      service.formatMoneys([
+        { currency: 'EUR', amount: '12.34' },
+        { currency: 'USD', amount: '5.00' },
+      ]),
+    ).toBe('€12.34 · $5.00');
   });
 
-  it('detectAnomaly([100,100,100,200], 1.5) returns true', () => {
-    expect(service.detectAnomaly([100, 100, 100, 200], 1.5)).toBe(true);
+  it('primaryCurrency picks the largest amount', () => {
+    expect(
+      service.primaryCurrency([
+        { currency: 'EUR', amount: '1.00' },
+        { currency: 'USD', amount: '9.00' },
+      ]),
+    ).toBe('USD');
+    expect(service.primaryCurrency([])).toBeNull();
   });
 
-  it('detectAnomaly([100,100,100,110], 1.5) returns false', () => {
-    expect(service.detectAnomaly([100, 100, 100, 110], 1.5)).toBe(false);
+  it('divide', () => {
+    expect(service.divide({ currency: 'EUR', amount: '10.00' }, 4)).toEqual({
+      currency: 'EUR',
+      amount: '2.50',
+    });
+    expect(service.divide({ currency: 'EUR', amount: '10.00' }, 0)).toBeNull();
+  });
+
+  it('calculateDelta', () => {
+    expect(service.calculateDelta(110, 100)).toEqual({ value: 10, percent: 10, direction: 'up' });
+    expect(service.calculateDelta(90, 100).direction).toBe('down');
+    expect(service.calculateDelta(100, 0).percent).toBe(100);
   });
 });

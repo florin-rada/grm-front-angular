@@ -1,7 +1,20 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+import { ApiClientService, QueryParams } from '../../core/services/api-client.service';
 
 @Injectable({ providedIn: 'root' })
 export class ExportService {
+  private readonly api = inject(ApiClientService);
+
+  /** Server-side export: fetches the file and saves it through an object URL. */
+  download(path: string, params: QueryParams, fallbackName: string): Observable<void> {
+    return this.api.getBlob(path, params).pipe(
+      map(({ blob, filename }) => {
+        this.save(blob, filename ?? fallbackName);
+      }),
+    );
+  }
+
   exportToCsv(data: Record<string, unknown>[], filename: string): void {
     if (!data.length) return;
 
@@ -16,17 +29,10 @@ export class ExportService {
         .join(','),
     );
     const csv = [headers.join(','), ...rows].join('\n');
-
-    this.downloadBlob(csv, `${filename}.csv`, 'text/csv');
+    this.save(new Blob([csv], { type: 'text/csv' }), `${filename}.csv`);
   }
 
-  exportToJson(data: unknown, filename: string): void {
-    const json = JSON.stringify(data, null, 2);
-    this.downloadBlob(json, `${filename}.json`, 'application/json');
-  }
-
-  private downloadBlob(content: string, filename: string, mimeType: string): void {
-    const blob = new Blob([content], { type: mimeType });
+  private save(blob: Blob, filename: string): void {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

@@ -32,7 +32,7 @@
 
     <div class="flex items-center gap-2">
       <span class="text-sm text-gray-500 w-24">Cost MTD</span>
-      <span class="text-sm font-semibold text-gray-900">{{ runner.costMtd | costFormat }}</span>
+      <span class="text-sm font-semibold text-gray-900">{{ (runner.costMtd != null ? { currency: 'USD', amount: runner.costMtd.toFixed(2) } : null) | money }}</span>
     </div>
 
     <div class="flex items-center gap-2">

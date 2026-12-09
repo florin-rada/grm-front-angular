@@ -1,76 +1,76 @@
-import { NgFor, NgIf } from '@angular/common';
+import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ContentChildren,
   EventEmitter,
   Input,
   Output,
+  QueryList,
+  TemplateRef,
 } from '@angular/core';
 import { EmptyStateComponent } from '../states/empty-state.component';
 import { SkeletonBlockComponent } from '../loaders/skeleton-block.component';
+import { TableCellDirective } from './table-cell.directive';
 
-export interface TableColumn {
+export interface TableColumn<T = unknown> {
   field: string;
   header: string;
-  sortable?: boolean;
   width?: string;
+  cell?: (row: T) => string;
 }
 
 @Component({
   selector: 'app-data-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgFor, NgIf, EmptyStateComponent, SkeletonBlockComponent],
+  imports: [NgFor, NgIf, NgTemplateOutlet, EmptyStateComponent, SkeletonBlockComponent],
   template: `
     <div class="overflow-x-auto rounded-lg border border-gray-200">
       <table class="w-full text-sm text-left">
+        <caption *ngIf="caption" class="sr-only">
+          {{ caption }}
+        </caption>
         <thead class="bg-gray-50 text-gray-600 uppercase text-xs">
           <tr>
             <th
               *ngFor="let col of columns; trackBy: trackColumn"
+              scope="col"
               [style.width]="col.width"
               class="px-4 py-3 font-medium"
-              [class.cursor-pointer]="col.sortable"
-              (click)="col.sortable && onSort(col.field)"
             >
               {{ col.header }}
-              <span *ngIf="col.sortable && sortField === col.field">
-                {{ sortDirection === 'asc' ? '▲' : '▼' }}
-              </span>
             </th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100 bg-white">
-          <!-- Loading state -->
           <ng-container *ngIf="loading">
             <tr *ngFor="let i of skeletonRows; trackBy: trackIndex" class="animate-pulse">
-              <td
-                *ngFor="let col of columns; trackBy: trackColumn"
-                class="px-4 py-3"
-              >
+              <td *ngFor="let col of columns; trackBy: trackColumn" class="px-4 py-3">
                 <app-skeleton-block height="1rem"></app-skeleton-block>
               </td>
             </tr>
           </ng-container>
 
-          <!-- Empty state -->
           <tr *ngIf="!loading && data.length === 0">
             <td [colSpan]="columns.length" class="px-4 py-8">
               <app-empty-state [message]="emptyMessage"></app-empty-state>
             </td>
           </tr>
 
-          <!-- Data rows -->
           <tr
             *ngFor="let row of data; trackBy: trackRow"
-            class="hover:bg-gray-50 cursor-pointer transition-colors"
-            (click)="rowClick.emit(row)"
+            class="hover:bg-gray-50 transition-colors"
+            [class.cursor-pointer]="rowClickable"
+            [attr.tabindex]="rowClickable ? 0 : null"
+            (click)="onRow(row)"
+            (keydown.enter)="onRow(row)"
           >
-            <td
-              *ngFor="let col of columns; trackBy: trackColumn"
-              class="px-4 py-3 text-gray-700"
-            >
-              {{ getCell(row, col.field) }}
+            <td *ngFor="let col of columns; trackBy: trackColumn" class="px-4 py-3 text-gray-700">
+              <ng-container *ngIf="templateFor(col.field) as tpl; else plain">
+                <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row }"></ng-container>
+              </ng-container>
+              <ng-template #plain>{{ cellText(row, col) }}</ng-template>
             </td>
           </tr>
         </tbody>
@@ -79,37 +79,34 @@ export interface TableColumn {
   `,
 })
 export class DataTableComponent {
-  @Input() columns: TableColumn[] = [];
+  @Input() columns: TableColumn<any>[] = []; // eslint-disable-line @typescript-eslint/no-explicit-any
   @Input() data: unknown[] = [];
   @Input() loading = false;
   @Input() idField = 'id';
   @Input() emptyMessage = 'No data available';
-  @Output() sortChange = new EventEmitter<{
-    field: string;
-    direction: 'asc' | 'desc';
-  }>();
+  @Input() rowClickable = true;
+  @Input() caption = '';
   @Output() rowClick = new EventEmitter<unknown>();
 
-  sortField: string | null = null;
-  sortDirection: 'asc' | 'desc' = 'asc';
+  @ContentChildren(TableCellDirective) cellTemplates?: QueryList<TableCellDirective>;
+
   readonly skeletonRows = Array(5).fill(0);
 
-  trackColumn = (_: number, col: TableColumn) => col.field;
+  trackColumn = (_: number, col: TableColumn<any>) => col.field; // eslint-disable-line @typescript-eslint/no-explicit-any
   trackIndex = (i: number) => i;
   trackRow = (_: number, item: unknown): unknown =>
     (item as Record<string, unknown>)[this.idField];
 
-  onSort(field: string): void {
-    if (this.sortField === field) {
-      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
-    } else {
-      this.sortField = field;
-      this.sortDirection = 'asc';
-    }
-    this.sortChange.emit({ field, direction: this.sortDirection });
+  templateFor(field: string): TemplateRef<{ $implicit: unknown }> | null {
+    return this.cellTemplates?.find((t) => t.field === field)?.template ?? null;
   }
 
-  getCell(row: unknown, field: string): unknown {
-    return (row as Record<string, unknown>)[field];
+  cellText(row: unknown, col: TableColumn<any>): unknown { // eslint-disable-line @typescript-eslint/no-explicit-any
+    if (col.cell) return col.cell(row);
+    return (row as Record<string, unknown>)[col.field];
+  }
+
+  onRow(row: unknown): void {
+    if (this.rowClickable) this.rowClick.emit(row);
   }
 }

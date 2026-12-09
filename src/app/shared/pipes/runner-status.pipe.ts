@@ -15,6 +15,8 @@ export class RunnerStatusPipe implements PipeTransform {
 
   transform(value: string | null | undefined): string {
     if (!value) return '';
-    return this.labels[value] ?? value.charAt(0).toUpperCase() + value.slice(1);
+    if (this.labels[value]) return this.labels[value];
+    const text = value.replace(/_/g, ' ');
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
 }

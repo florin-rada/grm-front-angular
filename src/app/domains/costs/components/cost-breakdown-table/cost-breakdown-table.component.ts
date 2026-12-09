@@ -4,7 +4,7 @@ import {
   Component,
   Input,
 } from '@angular/core';
-import { CostFormatPipe } from '../../../../shared/pipes/cost-format.pipe';
+import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { DataTableComponent, TableColumn } from '../../../../shared/ui/tables/data-table.component';
 import { AggregateCost, CostBreakdown } from '../../models/cost.model';
 
@@ -19,7 +19,7 @@ interface BreakdownRow {
   selector: 'app-cost-breakdown-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DataTableComponent, NgIf, NgFor, CostFormatPipe, NgClass, TitleCasePipe],
+  imports: [DataTableComponent, NgIf, NgFor, MoneyPipe, NgClass, TitleCasePipe],
   templateUrl: './cost-breakdown-table.component.html',
 })
 export class CostBreakdownTableComponent {

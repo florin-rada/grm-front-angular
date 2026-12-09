@@ -1,11 +1,14 @@
 import { NgIf } from '@angular/common';
 import {
+  AfterViewChecked,
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   EventEmitter,
   HostListener,
   Input,
   Output,
+  ViewChild,
 } from '@angular/core';
 import { ButtonComponent } from '../buttons/button.component';
 
@@ -29,7 +32,11 @@ import { ButtonComponent } from '../buttons/button.component';
       ></div>
 
       <!-- Panel -->
-      <div class="relative bg-white rounded-xl shadow-xl max-w-lg w-full mx-auto mt-24 p-6">
+      <div
+        #panel
+        tabindex="-1"
+        class="relative bg-white rounded-xl shadow-xl max-w-lg w-full mx-auto mt-24 p-6 focus:outline-none"
+      >
         <h2
           [id]="'modal-title-' + uid"
           class="text-lg font-semibold text-gray-900 mb-4"
@@ -44,15 +51,27 @@ import { ButtonComponent } from '../buttons/button.component';
     </div>
   `,
 })
-export class ModalComponent {
+export class ModalComponent implements AfterViewChecked {
   @Input() title!: string;
   @Input() open = false;
   @Output() closed = new EventEmitter<void>();
 
   readonly uid = Math.random().toString(36).slice(2);
 
-  @HostListener('keydown.escape')
+  @ViewChild('panel') panel?: ElementRef<HTMLElement>;
+  private focused = false;
+
+  @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.open) this.closed.emit();
+  }
+
+  ngAfterViewChecked(): void {
+    if (this.open && this.panel && !this.focused) {
+      this.focused = true;
+      this.panel.nativeElement.focus();
+    } else if (!this.open) {
+      this.focused = false;
+    }
   }
 }

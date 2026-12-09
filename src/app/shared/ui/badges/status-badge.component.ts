@@ -1,20 +1,44 @@
 import { NgClass } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  Input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { RunnerStatusPipe } from '../../pipes/runner-status.pipe';
 
-type StatusType =
-  | 'active'
-  | 'idle'
-  | 'offline'
-  | 'paused'
-  | 'success'
-  | 'failed'
-  | 'running'
-  | 'warning';
+type Tone = 'green' | 'yellow' | 'red' | 'blue' | 'gray';
+
+const TONES: Record<string, Tone> = {
+  active: 'green',
+  online: 'green',
+  success: 'green',
+  running: 'green',
+  resolved: 'green',
+  idle: 'yellow',
+  warning: 'yellow',
+  stale: 'yellow',
+  pending: 'yellow',
+  open: 'yellow',
+  offline: 'red',
+  failed: 'red',
+  critical: 'red',
+  info: 'blue',
+  paused: 'gray',
+  never_contacted: 'gray',
+  canceled: 'gray',
+};
+
+const BADGE: Record<Tone, string> = {
+  green: 'text-green-700 bg-green-50',
+  yellow: 'text-yellow-700 bg-yellow-50',
+  red: 'text-red-700 bg-red-50',
+  blue: 'text-blue-700 bg-blue-50',
+  gray: 'text-gray-600 bg-gray-100',
+};
+
+const DOT: Record<Tone, string> = {
+  green: 'bg-green-500',
+  yellow: 'bg-yellow-500',
+  red: 'bg-red-500',
+  blue: 'bg-blue-500',
+  gray: 'bg-gray-400',
+};
 
 @Component({
   selector: 'app-status-badge',
@@ -26,39 +50,23 @@ type StatusType =
       class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
       [ngClass]="badgeClass"
     >
-      <span class="w-1.5 h-1.5 rounded-full" [ngClass]="dotClass"></span>
+      <span class="w-1.5 h-1.5 rounded-full" [ngClass]="dotClass" aria-hidden="true"></span>
       {{ status | runnerStatus }}
     </span>
   `,
 })
 export class StatusBadgeComponent {
-  @Input() status!: StatusType;
+  @Input() status = '';
+
+  private get tone(): Tone {
+    return TONES[this.status] ?? 'gray';
+  }
 
   get badgeClass(): string {
-    const map: Partial<Record<StatusType, string>> = {
-      active: 'text-green-700 bg-green-50',
-      success: 'text-green-700 bg-green-50',
-      running: 'text-green-700 bg-green-50',
-      idle: 'text-yellow-700 bg-yellow-50',
-      warning: 'text-yellow-700 bg-yellow-50',
-      offline: 'text-red-700 bg-red-50',
-      failed: 'text-red-700 bg-red-50',
-      paused: 'text-gray-600 bg-gray-100',
-    };
-    return map[this.status] ?? 'text-gray-600 bg-gray-100';
+    return BADGE[this.tone];
   }
 
   get dotClass(): string {
-    const map: Partial<Record<StatusType, string>> = {
-      active: 'bg-green-500',
-      success: 'bg-green-500',
-      running: 'bg-green-500',
-      idle: 'bg-yellow-500',
-      warning: 'bg-yellow-500',
-      offline: 'bg-red-500',
-      failed: 'bg-red-500',
-      paused: 'bg-gray-400',
-    };
-    return map[this.status] ?? 'bg-gray-400';
+    return DOT[this.tone];
   }
 }

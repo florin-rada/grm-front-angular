@@ -19,7 +19,7 @@
 
   <app-kpi-card
     title="Total Cost"
-    [value]="summary ? (summary.totalCost | costFormat) : null"
+    [value]="summary ? ((summary.totalCost != null ? { currency: 'USD', amount: summary.totalCost.toFixed(2) } : null) | money) : null"
     [loading]="loading"
   ></app-kpi-card>
 </div>

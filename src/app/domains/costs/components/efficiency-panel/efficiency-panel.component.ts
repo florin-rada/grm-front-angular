@@ -4,7 +4,7 @@ import {
   Component,
   Input,
 } from '@angular/core';
-import { CostFormatPipe } from '../../../../shared/pipes/cost-format.pipe';
+import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { KpiCardComponent } from '../../../../shared/ui/cards/kpi-card.component';
 import { EfficiencyMetric } from '../../models/cost.model';
 
@@ -12,7 +12,7 @@ import { EfficiencyMetric } from '../../models/cost.model';
   selector: 'app-efficiency-panel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [KpiCardComponent, NgIf, CostFormatPipe],
+  imports: [KpiCardComponent, NgIf, MoneyPipe],
   templateUrl: './efficiency-panel.component.html',
 })
 export class EfficiencyPanelComponent {

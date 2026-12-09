@@ -24,7 +24,7 @@
         <ng-container *ngIf="!loading">
           <tr *ngFor="let item of activeRows; trackBy: trackByName" class="hover:bg-gray-50">
             <td class="px-4 py-3 text-gray-800 font-medium">{{ item.name }}</td>
-            <td class="px-4 py-3 text-gray-700">{{ item.cost | costFormat }}</td>
+            <td class="px-4 py-3 text-gray-700">{{ (item.cost != null ? { currency: 'USD', amount: item.cost.toFixed(2) } : null) | money }}</td>
             <td class="px-4 py-3">
               <span
                 [ngClass]="{

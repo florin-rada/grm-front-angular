@@ -29,7 +29,7 @@
             <td class="px-4 py-3 text-gray-700">{{ job.project }}</td>
             <td class="px-4 py-3 text-gray-700">{{ job.runner }}</td>
             <td class="px-4 py-3 text-gray-600">{{ job.durationSeconds | duration }}</td>
-            <td class="px-4 py-3 text-gray-800 font-medium">{{ job.cost | costFormat }}</td>
+            <td class="px-4 py-3 text-gray-800 font-medium">{{ (job.cost != null ? { currency: 'USD', amount: job.cost.toFixed(2) } : null) | money }}</td>
           </tr>
         </ng-container>
 

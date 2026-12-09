@@ -11,7 +11,7 @@
   ></app-kpi-card>
   <app-kpi-card
     title="Cost MTD"
-    [value]="kpis?.totalCostMtd | costFormat"
+    [value]="(kpis?.totalCostMtd != null ? { currency: 'USD', amount: kpis!.totalCostMtd.toFixed(2) } : null) | money"
     [loading]="loading"
   ></app-kpi-card>
   <app-kpi-card

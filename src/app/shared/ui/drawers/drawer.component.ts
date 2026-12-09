@@ -1,11 +1,14 @@
 import { NgClass, NgIf } from '@angular/common';
 import {
+  AfterViewChecked,
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   EventEmitter,
   HostListener,
   Input,
   Output,
+  ViewChild,
 } from '@angular/core';
 
 @Component({
@@ -23,9 +26,13 @@ import {
 
     <!-- Panel -->
     <aside
-      role="complementary"
+      #panel
+      tabindex="-1"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-hidden]="open ? null : 'true'"
       [attr.aria-label]="title"
-      class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl z-50 flex flex-col transition-transform duration-300"
+      class="fixed right-0 top-0 h-full w-96 focus:outline-none bg-white shadow-2xl z-50 flex flex-col transition-transform duration-300"
       [ngClass]="open ? 'translate-x-0' : 'translate-x-full'"
     >
       <div class="flex items-center justify-between p-4 border-b border-gray-200">
@@ -44,13 +51,25 @@ import {
     </aside>
   `,
 })
-export class DrawerComponent {
+export class DrawerComponent implements AfterViewChecked {
   @Input() title!: string;
   @Input() open = false;
   @Output() closed = new EventEmitter<void>();
 
-  @HostListener('keydown.escape')
+  @ViewChild('panel') panel?: ElementRef<HTMLElement>;
+  private focused = false;
+
+  @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.open) this.closed.emit();
+  }
+
+  ngAfterViewChecked(): void {
+    if (this.open && this.panel && !this.focused) {
+      this.focused = true;
+      this.panel.nativeElement.focus();
+    } else if (!this.open) {
+      this.focused = false;
+    }
   }
 }

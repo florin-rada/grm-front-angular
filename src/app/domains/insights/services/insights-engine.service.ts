@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Insight, InsightContext } from '../../domains/insights/models/insight.model';
-import { CostCalculationService } from './cost-calculation.service';
+import { Insight, InsightContext } from '../models/insight.model';
+import { CostCalculationService } from '../../../shared/services/cost-calculation.service';
 
 @Injectable({ providedIn: 'root' })
 export class InsightsEngineService {

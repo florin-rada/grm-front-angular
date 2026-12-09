@@ -4,7 +4,7 @@ import {
   Component,
   Input,
 } from '@angular/core';
-import { CostFormatPipe } from '../../../../shared/pipes/cost-format.pipe';
+import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { DurationPipe } from '../../../../shared/pipes/duration.pipe';
 import { DataTableComponent, TableColumn } from '../../../../shared/ui/tables/data-table.component';
 import { ExpensiveJob } from '../../models/cost.model';
@@ -13,7 +13,7 @@ import { ExpensiveJob } from '../../models/cost.model';
   selector: 'app-expensive-jobs-table',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DataTableComponent, NgIf, NgFor, CostFormatPipe, DurationPipe],
+  imports: [DataTableComponent, NgIf, NgFor, MoneyPipe, DurationPipe],
   templateUrl: './expensive-jobs-table.component.html',
 })
 export class ExpensiveJobsTableComponent {
