@@ -1,6 +1,6 @@
 # 0008. Inject smart components through the constructor
 
-- Status: Superseded by [0017](0017-component-injection-styles.md)
+- Status: Superseded by [0017](0017-component-injection-policy.md)
 - Date: 2026-12-09
 - Deciders: Project team
 

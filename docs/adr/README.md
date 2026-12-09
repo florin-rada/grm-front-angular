@@ -33,4 +33,4 @@ An ADR captures one decision, its context, the alternatives considered and its c
 | [0014](0014-repurpose-report-charts.md) | Repurpose the report charts to what the API provides | Accepted | 2026-12-09 |
 | [0015](0015-settings-map-to-api-governance.md) | Map the Settings tabs to the API's governance resources | Accepted | 2026-12-09 |
 | [0016](0016-team-membership-cache-per-session-user.md) | Cache team membership per session user and load it with the session | Accepted | 2026-12-09 |
-| [0017](0017-component-injection-styles.md) | Constructor injection in smart components; pure helpers allowed in presentational ones | Accepted | 2026-12-09 |
+| [0017](0017-component-injection-policy.md) | Component dependency injection policy | Accepted | 2026-12-09 |
