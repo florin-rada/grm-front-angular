@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnChanges, computed, numberAttribute, signal, viewChild, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnChanges, WritableSignal, computed, numberAttribute, signal, viewChild, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { Subject, catchError, forkJoin, of, switchMap } from 'rxjs';
@@ -402,6 +402,7 @@ export class TeamDetailPageComponent implements OnChanges {
               void this.router.navigateByUrl(APP_PATHS.teams);
             } else {
               this.notification.success('Member removed.');
+              this.stepBackIfLastRow(this.membersPaging, this.members().data);
               this.reloadMembers();
               this.reloadTeam();
             }
@@ -421,6 +422,7 @@ export class TeamDetailPageComponent implements OnChanges {
             } else {
               this.notification.success('Runner unassigned.');
             }
+            this.stepBackIfLastRow(this.runnersPaging, this.runners().data);
             this.reloadRunners();
             this.options$.next();
           },
@@ -430,6 +432,13 @@ export class TeamDetailPageComponent implements OnChanges {
           },
         });
         break;
+    }
+  }
+
+  /** After removing the only row of a page beyond the first, show the previous page instead of an empty one. */
+  private stepBackIfLastRow(paging: WritableSignal<PageRequest>, data: Page<unknown> | null): void {
+    if (paging().page > 1 && data !== null && data.items.length === 1) {
+      paging.update((p) => ({ ...p, page: p.page - 1 }));
     }
   }
 

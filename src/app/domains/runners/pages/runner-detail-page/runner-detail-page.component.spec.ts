@@ -142,6 +142,18 @@ describe('RunnerDetailPageComponent', () => {
     expect(text()).toContain('Failure Rate');
   });
 
+  it('an invalid filter window clears the report so no stale data shows beside the error', () => {
+    setup();
+    tab('Report').click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.report().state).toBe('success');
+    const f = TestBed.inject(FiltersService);
+    f.update({ from: new Date('2026-12-09T00:00:00Z'), to: new Date('2026-12-01T00:00:00Z') });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.report().state).toBe('idle');
+    expect(text()).toContain('Start must be before end.');
+  });
+
   it('does not refetch the report after a pause or a tab round trip', () => {
     setup();
     tab('Report').click();

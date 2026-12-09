@@ -59,6 +59,8 @@
       <select
         class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
         aria-label="Filter by team"
+        [disabled]="scopeKind === 'team'"
+        [attr.title]="scopeKind === 'team' ? 'Overridden by the team scope' : null"
         (change)="onTeam($any($event.target).value)"
       >
         <option value="" [selected]="filter.team_ids.length === 0">All teams</option>
@@ -73,6 +75,8 @@
       <select
         class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-900"
         aria-label="Filter by runner"
+        [disabled]="scopeKind === 'runner'"
+        [attr.title]="scopeKind === 'runner' ? 'Overridden by the runner scope' : null"
         (change)="onRunner($any($event.target).value)"
       >
         <option value="" [selected]="filter.runner_ids.length === 0">All runners</option>

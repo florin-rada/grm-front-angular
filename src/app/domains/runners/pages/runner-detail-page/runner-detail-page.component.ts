@@ -241,7 +241,7 @@ export class RunnerDetailPageComponent {
       toObservable(this.reportEpoch),
     ])
       .pipe(
-        filter(([id, loaded, tab, f]) => id !== null && loaded && tab === 'report' && this.filters.validate(f) === null),
+        filter(([id, loaded, tab]) => id !== null && loaded && tab === 'report'),
         distinctUntilChanged(
           (a, b) =>
             a[0] === b[0] &&
@@ -251,13 +251,20 @@ export class RunnerDetailPageComponent {
             a[4] === b[4] &&
             a[5] === b[5],
         ),
-        switchMap(([id, , , f]) => toAsyncData(this.reports.load({ kind: 'runner', id: id as number }, this.filters.resolve(f)))),
+        // An invalid window resets the report (and cancels an in-flight request) so stale data never
+        // sits next to the validation error.
+        switchMap(([id, , , f]) =>
+          this.filters.validate(f) !== null
+            ? of(asyncIdle<ReportView>())
+            : toAsyncData(this.reports.load({ kind: 'runner', id: id as number }, this.filters.resolve(f))),
+        ),
         takeUntilDestroyed(),
       )
       .subscribe((d) => this.report.set(d));
   }
 
   private resetForRunner(): void {
+    this.runner.set(null); // runnerLoaded is false until the new runner arrives
     this.activeTab.set('jobs');
     this.jobSearch.set({ order: 'desc' });
     this.jobsPaging.set({ ...DEFAULT_PAGE });

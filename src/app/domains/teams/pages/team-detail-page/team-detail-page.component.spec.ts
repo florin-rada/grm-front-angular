@@ -115,6 +115,18 @@ describe('TeamDetailPageComponent', () => {
     expect(notification.info).toHaveBeenCalledWith('Runner and its jobs were deleted because no team uses it any more.');
   });
 
+  it('steps back one page after unassigning the only runner on the last page', () => {
+    setup('admin');
+    const c = fixture.componentInstance;
+    svc['listRunners'].mockReturnValue(of({ items: [{ runner: { id: 9 }, is_shared: false }], page: 2, per_page: 25, total: 26 }));
+    c.onRunnersPage(2);
+    fixture.detectChanges();
+    svc['unassignRunner'].mockReturnValue(of({ runner_deleted: false }));
+    c.onUnassign({ runner: { id: 9 }, is_shared: false });
+    c.confirm();
+    expect(c.runnersPaging().page).toBe(1);
+  });
+
   it('asks for confirmation before transferring ownership', () => {
     setup('owner');
     fixture.componentInstance.onRoleChange({ member: members[1], role: 'owner' });

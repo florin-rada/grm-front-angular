@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject
 import { Member, RunnerTeamRef, RunnerView } from '../../../../core/api/api.types';
 import { DataTableComponent, TableColumn } from '../../../../shared/ui/tables/data-table.component';
 import { TableCellDirective } from '../../../../shared/ui/tables/table-cell.directive';
-import { RunnerStateService } from '../../../runners/services/runner-state.service';
+import { RunnerStateService } from '../../../runners';
 
 export interface SyncUserChange {
   runnerId: number;

@@ -118,8 +118,8 @@ export class InsightsPageComponent {
         if (err instanceof ApiError && err.status === 409) {
           this.notification.info('Already resolved.');
           this.load();
-        } else if (err instanceof ApiError && err.status === 403) {
-          // The error interceptor does not toast 403.
+        } else if (err instanceof ApiError && [403, 404, 422].includes(err.status)) {
+          // The error interceptor does not toast these.
           this.notification.error(err.message);
         }
       },

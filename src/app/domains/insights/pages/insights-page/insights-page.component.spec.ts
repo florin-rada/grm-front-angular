@@ -84,6 +84,17 @@ describe('InsightsPageComponent', () => {
     expect(notification.error).toHaveBeenCalledWith('Not allowed');
   });
 
+  it('also shows the API message for 404 and 422', () => {
+    for (const status of [404, 422]) {
+      setup([view(1)]);
+      notification.error.mockClear();
+      service.resolve.mockReturnValue(throwError(() => new ApiError(status, 'x' as never, `msg ${status}`)));
+      clickResolve();
+      expect(notification.error).toHaveBeenCalledWith(`msg ${status}`);
+      fixture.destroy();
+    }
+  });
+
   it('changing a filter resets to page 1 and reloads', () => {
     setup([view(1)]);
     fixture.componentInstance.onQueryChange({ status: 'all', types: ['idle'], severities: [], runner_ids: [] });

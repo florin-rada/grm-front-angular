@@ -30,6 +30,7 @@ function buildMockAuthService(isAuthenticated: boolean) {
   return {
     ensureSession: vi.fn().mockReturnValue(of(isAuthenticated)),
     logout: vi.fn(),
+    rememberReturnUrl: vi.fn(),
   };
 }
 

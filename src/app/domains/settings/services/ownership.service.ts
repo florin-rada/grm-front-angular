@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { EMPTY, Observable, expand, forkJoin, map, of, reduce, shareReplay } from 'rxjs';
 import { Member, Page, PageRequest, RunnerView } from '../../../core/api/api.types';
-import { RunnersService } from '../../runners/services/runners.service';
-import { TeamsService } from '../../teams/services/teams.service';
+import { RunnersService } from '../../runners';
+import { TeamsService } from '../../teams';
 
 const MEMBERS_PER_PAGE = 100;
 
