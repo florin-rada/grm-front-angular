@@ -1,12 +1,12 @@
 <nav
   aria-label="Main navigation"
   class="h-full flex flex-col bg-gray-900 text-white transition-all duration-300 overflow-hidden"
-  [ngClass]="collapsed ? 'w-16' : 'w-60'"
+  [ngClass]="collapsed() ? 'w-16' : 'w-60'"
 >
   <!-- Logo -->
   <div class="flex items-center gap-3 px-4 py-4 border-b border-gray-700">
     <span class="text-xl">🏃</span>
-    <span *ngIf="!collapsed" class="font-semibold text-sm truncate">GRM Platform</span>
+    <span *ngIf="!collapsed()" class="font-semibold text-sm truncate">GRM Platform</span>
   </div>
 
   <!-- Nav items -->
@@ -15,11 +15,12 @@
       <a
         [routerLink]="item.route"
         routerLinkActive="bg-gray-700 text-white"
+        ariaCurrentWhenActive="page"
         class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-300 hover:bg-gray-700 hover:text-white transition-colors text-sm"
-        [title]="collapsed ? item.label : ''"
+        [attr.title]="collapsed() ? item.label : null"
       >
-        <span class="text-base flex-shrink-0">{{ item.icon }}</span>
-        <span *ngIf="!collapsed" class="truncate">{{ item.label }}</span>
+        <span class="text-base flex-shrink-0" aria-hidden="true">{{ item.icon }}</span>
+        <span *ngIf="!collapsed()" class="truncate">{{ item.label }}</span>
       </a>
     </li>
   </ul>
@@ -28,8 +29,8 @@
   <button
     class="flex items-center justify-center py-3 border-t border-gray-700 text-gray-400 hover:text-white hover:bg-gray-700 transition-colors"
     (click)="toggleCollapsed()"
-    [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+    [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
   >
-    {{ collapsed ? '→' : '←' }}
+    {{ collapsed() ? '→' : '←' }}
   </button>
 </nav>

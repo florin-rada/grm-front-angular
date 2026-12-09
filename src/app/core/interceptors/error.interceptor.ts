@@ -2,6 +2,7 @@ import { HttpErrorResponse, HttpEvent, HttpInterceptorFn } from '@angular/common
 import { Injectable, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable, catchError, filter, from, of, retry, switchMap, take, throwError, timer } from 'rxjs';
+import { APP_PATHS } from '../config/app-paths';
 import { ApiError } from '../api/api-error';
 import { SKIP_AUTH_REDIRECT, SKIP_ERROR_TOAST } from '../api/http-context';
 import { NotificationService } from '../services/notification.service';
@@ -10,6 +11,7 @@ import { SessionStore } from '../services/session.store';
 const RETRY_STATUSES = new Set([0, 502, 503, 504]);
 const MAX_RETRIES = 2;
 const RETRY_BASE_MS = 500;
+const PAT_ACTION = { label: 'Open settings', link: APP_PATHS.settingsTab('gitlab') };
 const PAT_HINT = 'Add a GitLab personal access token in Settings → GitLab access.';
 
 /** Dependency-free holder so parallel 401s trigger a single login redirect. */
@@ -42,7 +44,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     }
     if (req.context.get(SKIP_ERROR_TOAST)) return;
     if (e.status === 412) {
-      notifications.error(PAT_HINT);
+      notifications.error(PAT_HINT, undefined, PAT_ACTION);
     } else if (e.status === 0 || e.status >= 500) {
       notifications.error(e.message);
     }

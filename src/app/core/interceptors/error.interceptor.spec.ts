@@ -87,6 +87,8 @@ describe('errorInterceptor', () => {
     );
     expect(notification.error).toHaveBeenCalledWith(
       'Add a GitLab personal access token in Settings → GitLab access.',
+      undefined,
+      { label: 'Open settings', link: '/settings?tab=gitlab' },
     );
   });
 

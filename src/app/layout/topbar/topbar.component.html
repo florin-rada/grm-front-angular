@@ -6,13 +6,25 @@
     GitLab Runner Control Plane
   </span>
 
-  <div
-    *ngIf="user() as u"
-    class="flex items-center gap-3"
-  >
-    <span class="text-sm text-gray-600">{{ u.username || u.email }}</span>
-    <app-button variant="ghost" size="sm" (click)="logout()">
-      Logout
-    </app-button>
-  </div>
+  @if (user()) {
+    <div class="flex items-center gap-3">
+      @switch (gitlabState()) {
+        @case ('none') {
+          <a
+            class="text-xs font-medium text-blue-700 underline"
+            [routerLink]="gitlabSettingsLink"
+            [queryParams]="gitlabSettingsParams"
+          >Connect GitLab</a>
+        }
+        @case ('read-only') {
+          <span class="text-xs text-yellow-700" [attr.title]="readOnlyHint">GitLab read-only</span>
+        }
+        @case ('connected') {
+          <span class="text-xs text-green-700">GitLab connected</span>
+        }
+      }
+      <span class="text-sm text-gray-600">{{ displayName() }}</span>
+      <app-button variant="ghost" size="sm" (click)="logout()">Log out</app-button>
+    </div>
+  }
 </header>

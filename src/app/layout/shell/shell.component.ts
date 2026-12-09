@@ -18,4 +18,9 @@ import { NotificationToastComponent } from '../topbar/notification-toast.compone
 })
 export class ShellComponent {
   sidebarCollapsed = false;
+
+  skipToContent(event: Event): void {
+    event.preventDefault();
+    document.getElementById('main-content')?.focus();
+  }
 }

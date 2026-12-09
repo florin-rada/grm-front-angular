@@ -1,9 +1,14 @@
+<a
+  href="#main-content"
+  class="sr-only focus:not-sr-only focus:absolute focus:z-[200] focus:bg-white focus:text-blue-700 focus:px-4 focus:py-2"
+  (click)="skipToContent($event)"
+>Skip to content</a>
 <div class="flex h-screen overflow-hidden bg-gray-50">
   <app-sidebar (collapsedChange)="sidebarCollapsed = $event"></app-sidebar>
 
   <div class="flex flex-col flex-1 overflow-hidden min-w-0">
     <app-topbar></app-topbar>
-    <main class="flex-1 overflow-y-auto">
+    <main id="main-content" tabindex="-1" class="flex-1 overflow-y-auto focus:outline-none">
       <router-outlet></router-outlet>
     </main>
   </div>
