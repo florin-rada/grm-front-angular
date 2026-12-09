@@ -46,6 +46,15 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * True when a page should toast a failure itself. The interceptor already toasts status 0, 5xx
+ * and 412 (and redirects on 401), so only the remaining 4xx would otherwise go unreported.
+ */
+export function needsLocalToast(err: unknown): boolean {
+  if (!(err instanceof ApiError)) return true;
+  return err.status >= 400 && err.status < 500 && err.status !== 401 && err.status !== 412;
+}
+
 export function errorMessage(err: unknown, fallback = 'Unexpected error'): string {
   if (err instanceof ApiError) return err.message;
   if (err instanceof Error && err.message) return err.message;

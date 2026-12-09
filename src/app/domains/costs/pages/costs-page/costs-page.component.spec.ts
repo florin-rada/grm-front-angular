@@ -115,10 +115,46 @@ describe('CostsPageComponent', () => {
     await setup();
     const c = fixture.componentInstance;
     c.exportCsv();
-    expect(svc.exportCsv).toHaveBeenCalledWith(c.filter(), 'team');
+    expect(svc.exportCsv).toHaveBeenCalledWith(expect.objectContaining({ bucket: 'day' }), 'team');
     svc.exportCsv.mockReturnValue(throwError(() => new ApiError(422, 'validation_failed', 'export exceeds 100000 rows; narrow the filter')));
     c.exportCsv();
     expect(notification.error).toHaveBeenCalledWith('export exceeds 100000 rows; narrow the filter');
+  });
+
+  it('does not toast export failures the interceptor already reported (5xx), nor export an invalid window', async () => {
+    await setup();
+    const c = fixture.componentInstance;
+    svc.exportCsv.mockReturnValue(throwError(() => new ApiError(503, 'unknown', 'down')));
+    c.exportCsv();
+    expect(notification.error).not.toHaveBeenCalled();
+    TestBed.inject(FiltersService).update({ from: new Date('2026-12-09T00:00:00Z'), to: new Date('2026-12-01T00:00:00Z') });
+    await settle();
+    svc.exportCsv.mockClear();
+    c.exportCsv();
+    expect(svc.exportCsv).not.toHaveBeenCalled();
+  });
+
+  it('changing group by refetches only the cost report', async () => {
+    await setup();
+    for (const k of ['report', 'trends', 'topJobs', 'topRunners', 'anomalies', 'utilization'] as const) svc[k].mockClear();
+    fixture.componentInstance.onGroupBy('runner');
+    await settle();
+    expect(svc.report).toHaveBeenCalledTimes(1);
+    expect(svc.trends).not.toHaveBeenCalled();
+    expect(svc.topJobs).not.toHaveBeenCalled();
+    expect(svc.topRunners).not.toHaveBeenCalled();
+    expect(svc.anomalies).not.toHaveBeenCalled();
+    expect(svc.utilization).not.toHaveBeenCalled();
+  });
+
+  it('a rolling preset window resolves against the current time on reload', async () => {
+    await setup();
+    const first = (svc.report.mock.calls.at(-1)?.[0] as { to: Date }).to.getTime();
+    await vi.advanceTimersByTimeAsync(60_000);
+    fixture.componentInstance.reload();
+    await settle();
+    const second = (svc.report.mock.calls.at(-1)?.[0] as { to: Date }).to.getTime();
+    expect(second - first).toBeGreaterThanOrEqual(60_000);
   });
 
   it('changing group by reloads the report with it', async () => {

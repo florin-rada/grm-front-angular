@@ -120,6 +120,15 @@ describe('CostsService', () => {
     });
   });
 
+  it('efficiency hides cost per job when the report has several currencies', () => {
+    const report: CostReport = {
+      totals: [{ currency: 'EUR', amount: '90.00' }, { currency: 'USD', amount: '50.00' }],
+      unpriced_jobs: 0,
+      groups: [{ job_count: 10 }],
+    };
+    expect(service.efficiency(report, null).costPerJob).toEqual([]);
+  });
+
   it('efficiency of an empty report', () => {
     expect(service.efficiency({}, null)).toEqual({
       avgUtilizationPct: null,

@@ -186,17 +186,17 @@ export class DashboardPageComponent {
     const windowKey = (f: ReportFilter | null): string =>
       f === null ? 'invalid' : JSON.stringify(this.filters.toQueryParams(f, ['bucket']));
     this.bind(valid$, windowKey, this.retryUtilization$, this.utilization, (f) =>
-      this.dashboard.utilization(f),
+      this.dashboard.utilization(this.filters.resolve(f)),
     );
     this.bind(valid$, windowKey, this.retryOffenders$, this.offenders, (f) =>
-      this.dashboard.topOffenders(f),
+      this.dashboard.topOffenders(this.filters.resolve(f)),
     );
     this.bind(
       valid$,
       (f) => (f === null ? 'invalid' : JSON.stringify(this.filters.toQueryParams(f))),
       this.retryTrend$,
       this.trend,
-      (f) => this.costs.trends(f).pipe(map((p) => this.costs.trendToSeries(p, f.bucket))),
+      (f) => this.costs.trends(this.filters.resolve(f)).pipe(map((p) => this.costs.trendToSeries(p, f.bucket))),
     );
   }
 

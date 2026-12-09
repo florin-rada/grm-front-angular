@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Observable, catchError, combineLatest, debounceTime, map, of, share, switchMap } from 'rxjs';
-import { errorMessage } from '../../../../core/api/api-error';
+import { errorMessage, needsLocalToast } from '../../../../core/api/api-error';
 import {
   Anomaly,
   Bucket,
@@ -43,6 +43,9 @@ const DEBOUNCE_MS = 300;
 
 interface Query {
   f: ReportFilter;
+}
+
+interface ReportQuery extends Query {
   groupBy: CostGroupBy;
 }
 
@@ -128,21 +131,21 @@ export class CostsPageComponent {
       )
       .subscribe((t) => this.teamOptions.set(t));
 
-    const query$ = combineLatest([
-      this.filters.filter$,
-      toObservable(this.groupBy),
-      toObservable(this.refresh),
-    ]).pipe(
+    // The cards depend on the filter only; group-by feeds the cost report alone.
+    const query$ = combineLatest([this.filters.filter$, toObservable(this.refresh)]).pipe(
       debounceTime(DEBOUNCE_MS),
-      map(([f, groupBy]): Query | null => {
+      map(([f]): Query | null => {
         const err = this.filters.validate(f);
         this.filterError.set(err);
-        return err ? null : { f, groupBy };
+        return err ? null : { f: this.filters.resolve(f) };
       }),
       share(),
     );
+    const reportQuery$ = combineLatest([query$, toObservable(this.groupBy)]).pipe(
+      map(([q, groupBy]): ReportQuery | null => (q ? { ...q, groupBy } : null)),
+    );
 
-    this.bind(query$, this.report, (q) => this.costs.report(q.f, q.groupBy));
+    this.bind(reportQuery$, this.report, (q) => this.costs.report(q.f, q.groupBy));
     this.bind(query$, this.utilization, (q) => this.costs.utilization(q.f));
     this.bind(query$, this.trend, (q) =>
       this.costs.trends(q.f).pipe(map((p) => this.costs.trendToSeries(p, q.f.bucket))),
@@ -152,10 +155,10 @@ export class CostsPageComponent {
     this.bind(query$, this.anomalies, (q) => this.costs.anomalies(q.f));
   }
 
-  private bind<T>(
-    query$: Observable<Query | null>,
+  private bind<T, Q extends Query>(
+    query$: Observable<Q | null>,
     target: WritableSignal<AsyncData<T>>,
-    load: (q: Query) => Observable<T>,
+    load: (q: Q) => Observable<T>,
   ): void {
     query$
       .pipe(
@@ -194,13 +197,13 @@ export class CostsPageComponent {
   }
 
   exportCsv(): void {
-    if (this.exporting()) return;
+    if (this.exporting() || this.filterError() !== null) return;
     this.exporting.set(true);
-    this.costs.exportCsv(this.filter(), this.groupBy()).subscribe({
+    this.costs.exportCsv(this.filters.resolve(this.filter()), this.groupBy()).subscribe({
       next: () => this.exporting.set(false),
       error: (err: unknown) => {
         this.exporting.set(false);
-        this.notification.error(errorMessage(err));
+        if (needsLocalToast(err)) this.notification.error(errorMessage(err));
       },
     });
   }

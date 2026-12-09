@@ -27,6 +27,18 @@ describe('FiltersService', () => {
     expect(service.filter().from.toISOString()).toBe('2026-12-02T12:00:00.000Z');
   });
 
+  it('a preset window moves with the clock, an absolute range stays fixed', () => {
+    const f = service.filter();
+    const later = new Date(now.getTime() + 3_600_000);
+    expect(service.resolve(f, later).to.toISOString()).toBe(later.toISOString());
+    expect(service.resolve(f, later).from.toISOString()).toBe('2026-11-09T13:00:00.000Z');
+    service.update({ from: new Date('2026-12-01T00:00:00Z'), to: new Date('2026-12-02T00:00:00Z') });
+    expect(service.filter().preset).toBeNull();
+    expect(service.resolve(service.filter(), later).to.toISOString()).toBe('2026-12-02T00:00:00.000Z');
+    service.applyPreset('7d', now);
+    expect(service.filter().preset).toBe('7d');
+  });
+
   it('update patches and filter$ emits the latest', async () => {
     service.update({ team_ids: [3] });
     expect((await firstValueFrom(service.filter$)).team_ids).toEqual([3]);

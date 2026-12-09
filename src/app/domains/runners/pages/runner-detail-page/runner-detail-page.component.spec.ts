@@ -137,8 +137,8 @@ describe('RunnerDetailPageComponent', () => {
     expect(reports.load).toHaveBeenCalledTimes(1);
     const [scope, filter] = reports.load.mock.calls[0];
     expect(scope).toEqual({ kind: 'runner', id: 4 });
-    expect(filter.from).toEqual(f.from);
-    expect(filter.to).toEqual(f.to);
+    expect(filter.to.getTime() - filter.from.getTime()).toBe(f.to.getTime() - f.from.getTime());
+    expect(Math.abs(filter.to.getTime() - f.to.getTime())).toBeLessThan(10_000);
     expect(text()).toContain('Failure Rate');
   });
 

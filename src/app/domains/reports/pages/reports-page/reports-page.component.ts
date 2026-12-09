@@ -18,7 +18,7 @@ import {
   share,
   switchMap,
 } from 'rxjs';
-import { errorMessage } from '../../../../core/api/api-error';
+import { errorMessage, needsLocalToast } from '../../../../core/api/api-error';
 import { Breakdown, Bucket, Job, Page, PageRequest } from '../../../../core/api/api.types';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { PageContainerComponent } from '../../../../layout/page-container/page-container.component';
@@ -173,7 +173,7 @@ export class ReportsPageComponent {
       map(([f, scope]): Query | null => {
         const err = this.filters.validate(f);
         this.filterError.set(err);
-        return err || scope === null ? null : { f, scope };
+        return err || scope === null ? null : { f: this.filters.resolve(f), scope };
       }),
       share(),
     );
@@ -272,11 +272,11 @@ export class ReportsPageComponent {
     const scope = this.scope();
     if (this.exporting() || scope === null || this.filterError() !== null) return;
     this.exporting.set(true);
-    this.reports.exportJobs(scopedFilter(this.filter(), scope), format).subscribe({
+    this.reports.exportJobs(scopedFilter(this.filters.resolve(this.filter()), scope), format).subscribe({
       next: () => this.exporting.set(false),
       error: (err: unknown) => {
         this.exporting.set(false);
-        this.notification.error(errorMessage(err));
+        if (needsLocalToast(err)) this.notification.error(errorMessage(err));
       },
     });
   }

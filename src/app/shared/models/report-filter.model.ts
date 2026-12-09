@@ -3,6 +3,8 @@ import { Bucket, JobStatus } from '../../core/api/api.types';
 export interface ReportFilter {
   from: Date;
   to: Date;
+  /** Rolling window: when set, `from`/`to` are re-resolved against the clock at query time. */
+  preset?: TimePreset | null;
   bucket: Bucket;
   team_ids: number[];
   runner_ids: number[];

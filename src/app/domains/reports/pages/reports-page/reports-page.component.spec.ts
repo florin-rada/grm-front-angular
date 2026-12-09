@@ -146,7 +146,7 @@ describe('ReportsPageComponent', () => {
     await setup();
     const c = fixture.componentInstance;
     c.export('csv');
-    expect(svc.exportJobs).toHaveBeenCalledWith(c.filter(), 'csv');
+    expect(svc.exportJobs).toHaveBeenCalledWith(expect.objectContaining({ bucket: c.filter().bucket, preset: '30d' }), 'csv');
     svc.exportJobs.mockReturnValue(
       throwError(() => new ApiError(422, 'validation_failed', 'export exceeds 100000 rows; narrow the filter')),
     );

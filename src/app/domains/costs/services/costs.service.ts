@@ -90,7 +90,10 @@ export class CostsService {
     const totalJobs = (r.groups ?? []).reduce((s, g) => s + (g.job_count ?? 0), 0);
     const unpricedJobs = r.unpriced_jobs ?? 0;
     const pricedJobs = Math.max(0, totalJobs - unpricedJobs);
-    const costPerJob = (r.totals ?? [])
+    // Priced jobs are counted across all currencies, so a per-currency total divided by them
+    // would be wrong with 2+ currencies: show no cost per job then (ADR-0012).
+    const singleCurrency = (r.totals ?? []).length < 2;
+    const costPerJob = (singleCurrency ? (r.totals ?? []) : [])
       .map((m) => this.calc.divide(m, pricedJobs))
       .filter((m): m is Money => m !== null);
     const runners = u?.runners ?? [];

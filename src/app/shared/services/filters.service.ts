@@ -11,6 +11,7 @@ function defaultFilter(now: Date, days = 30): ReportFilter {
   return {
     from: new Date(now.getTime() - days * DAY_MS),
     to: new Date(now.getTime()),
+    preset: '30d',
     bucket: 'day',
     team_ids: [],
     runner_ids: [],
@@ -30,13 +31,29 @@ export class FiltersService {
   readonly filter$: Observable<ReportFilter> = toObservable(this.state);
 
   update(patch: Partial<ReportFilter>): void {
-    this.state.update((f) => ({ ...f, ...patch }));
+    this.state.update((f) => {
+      // An explicit absolute range makes the window fixed; a preset patch wins otherwise.
+      const fixed = 'from' in patch || 'to' in patch;
+      const preset = 'preset' in patch ? patch.preset : fixed ? null : f.preset;
+      return { ...f, ...patch, preset };
+    });
+  }
+
+  /** Resolves a rolling preset against `now`; absolute ranges are returned unchanged. */
+  resolve(f: ReportFilter, now: Date = new Date()): ReportFilter {
+    if (!f.preset) return f;
+    return {
+      ...f,
+      from: new Date(now.getTime() - PRESET_DAYS[f.preset] * DAY_MS),
+      to: new Date(now.getTime()),
+    };
   }
 
   applyPreset(p: TimePreset, now: Date = new Date()): void {
     this.update({
       from: new Date(now.getTime() - PRESET_DAYS[p] * DAY_MS),
       to: new Date(now.getTime()),
+      preset: p,
     });
   }
 
@@ -54,7 +71,7 @@ export class FiltersService {
   }
 
   toQueryParams(f: ReportFilter, omit: (keyof ReportFilter)[] = []): QueryParams {
-    const all: Record<keyof ReportFilter, [string, QueryParams[string]]> = {
+    const all: Record<Exclude<keyof ReportFilter, 'preset'>, [string, QueryParams[string]]> = {
       from: ['from', f.from],
       to: ['to', f.to],
       bucket: ['bucket', f.bucket],
@@ -67,7 +84,7 @@ export class FiltersService {
       names: ['name', f.names],
     };
     const out: QueryParams = {};
-    for (const key of Object.keys(all) as (keyof ReportFilter)[]) {
+    for (const key of Object.keys(all) as (keyof typeof all)[]) {
       if (omit.includes(key)) continue;
       const [name, value] = all[key];
       out[name] = value;

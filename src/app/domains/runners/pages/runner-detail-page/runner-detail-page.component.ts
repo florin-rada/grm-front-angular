@@ -251,7 +251,7 @@ export class RunnerDetailPageComponent {
             a[4] === b[4] &&
             a[5] === b[5],
         ),
-        switchMap(([id, , , f]) => toAsyncData(this.reports.load({ kind: 'runner', id: id as number }, f))),
+        switchMap(([id, , , f]) => toAsyncData(this.reports.load({ kind: 'runner', id: id as number }, this.filters.resolve(f)))),
         takeUntilDestroyed(),
       )
       .subscribe((d) => this.report.set(d));
