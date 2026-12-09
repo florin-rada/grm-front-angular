@@ -19,7 +19,7 @@ export class AuthService {
   ensureSession(): Observable<boolean> {
     if (this.store.isAuthenticated()) return of(true);
     if (this.store.checked()) return of(false);
-    return this.refreshSession();
+    return this.establishSession();
   }
 
   refreshSession(): Observable<boolean> {
@@ -38,6 +38,18 @@ export class AuthService {
     );
   }
 
+  /**
+   * Reads the session and, when signed in, loads team membership: permissions derive from it,
+   * so it must be known before any page renders. A membership failure never blocks sign-in.
+   */
+  private establishSession(): Observable<boolean> {
+    return this.refreshSession().pipe(
+      switchMap((ok) =>
+        ok ? this.membership.load().pipe(catchError(() => of([])), map(() => true)) : of(false),
+      ),
+    );
+  }
+
   loginWithGitlab(returnUrl?: string): void {
     if (returnUrl) sessionStorage.setItem(RETURN_URL_KEY, returnUrl);
     window.location.assign(this.api.url('/auth/gitlab/login'));
@@ -46,7 +58,7 @@ export class AuthService {
   loginWithKeycloak(input: KeycloakLoginInput): Observable<void> {
     return this.api
       .post('/auth/keycloak/login', input)
-      .pipe(switchMap(() => this.refreshSession()), map(() => void 0));
+      .pipe(switchMap(() => this.establishSession()), map(() => void 0));
   }
 
   register(input: KeycloakRegisterInput): Observable<void> {

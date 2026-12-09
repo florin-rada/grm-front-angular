@@ -12,6 +12,7 @@
   ],
   "exclude": [
     "src/**/*.spec.ts",
-    "src/**/node-fs.d.ts"
+    "src/**/node-fs.d.ts",
+    "src/app/integration/**"
   ]
 }

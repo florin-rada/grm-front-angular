@@ -31,6 +31,30 @@ describe('AuthService', () => {
   });
   afterEach(() => http.verify());
 
+  const flushTeams = (items: object[] = []) =>
+    http
+      .expectOne((r) => r.url === '/api/v1/teams')
+      .flush({ data: items, meta: { page: 1, per_page: 100, total: items.length } });
+
+  it('ensureSession loads team membership before emitting true', () => {
+    let out: boolean | undefined;
+    auth.ensureSession().subscribe((v) => (out = v));
+    http.expectOne('/api/v1/me').flush(ME);
+    expect(out).toBeUndefined();
+    flushTeams([{ team: { id: 2, name: 'T' }, role: 'admin' }]);
+    expect(out).toBe(true);
+    expect(TestBed.inject(TeamMembershipService).teams()).toHaveLength(1);
+  });
+
+  it('ensureSession still signs in when the membership request fails', () => {
+    let out: boolean | undefined;
+    auth.ensureSession().subscribe((v) => (out = v));
+    http.expectOne('/api/v1/me').flush(ME);
+    http.expectOne((r) => r.url === '/api/v1/teams').flush({}, { status: 500, statusText: 'Err' });
+    expect(out).toBe(true);
+    expect(store.isAuthenticated()).toBe(true);
+  });
+
   it('refreshSession success stores the user', () => {
     let out: boolean | undefined;
     auth.refreshSession().subscribe((v) => (out = v));
@@ -51,6 +75,7 @@ describe('AuthService', () => {
   it('ensureSession twice issues one GET /me', () => {
     auth.ensureSession().subscribe();
     http.expectOne('/api/v1/me').flush(ME);
+    flushTeams();
     let out: boolean | undefined;
     auth.ensureSession().subscribe((v) => (out = v));
     expect(out).toBe(true);
@@ -86,6 +111,7 @@ describe('AuthService', () => {
     expect(req.request.body).toEqual({ username: 'u', password: 'p' });
     req.flush({ data: ME.data.user });
     http.expectOne('/api/v1/me').flush(ME);
+    flushTeams();
     expect(done).toBe(true);
     expect(store.user()?.id).toBe(1);
   });

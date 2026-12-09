@@ -1,59 +1,54 @@
-# Frontend
+# GRM Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.11.
+Angular 21 single-page app (standalone components, zoneless, strict TypeScript) that is the control plane UI for GitLab runners: runners, teams, cost reports, insights, reports and settings. It talks to the `grm-back` REST API under `/api/v1` using a cookie session.
 
-## Development server
+## Prerequisites
 
-To start a local development server, run:
+- Node.js 20.19+ or 22.12+ and npm 11 (see `packageManager` in `package.json`)
+- A running `grm-back` instance, by default on `http://localhost:8080`
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Getting started
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+`npm start` runs `ng serve` on `http://localhost:4200` and proxies `/api` to `http://localhost:8080` (see `proxy.conf.json`). Because the browser only talks to the dev server, the session cookie stays same-origin and no CORS setup is needed.
 
-```bash
-ng generate --help
-```
+### Backend settings
 
-## Building
+- `GITLAB_POST_LOGIN_REDIRECT=http://localhost:4200/auth/callback` so the GitLab OAuth login returns to the app's callback page.
+- CORS allow-list containing `http://localhost:4200`, only needed when the browser calls the backend directly instead of through the proxy.
+- Keycloak is optional. When it is configured, the login and register pages offer username/password sign-in; GitLab OAuth works without it.
 
-To build the project run:
+## Commands
 
-```bash
-ng build
-```
+| Task | Command |
+|---|---|
+| Unit and integration tests | `npx ng test --watch=false` |
+| Watch mode | `npm run test:watch` |
+| Lint | `npx ng lint` |
+| Development build | `npx ng build` |
+| Production build | `npm run build:prod` |
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The production build enforces a 1 MB initial-bundle error budget.
 
-## Running unit tests
+## Architecture
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Source lives in `src/app`:
 
-```bash
-ng test
-```
+- `core/` - singletons used app-wide: typed `ApiClientService`, `ApiError`, API DTO types, `AuthService`, `SessionStore`, team membership and permission services, HTTP interceptors, guards, route constants.
+- `shared/` - reusable UI primitives (tables, tabs, modals, drawers, filters, charts, states), pipes, models and cross-domain services such as the shared report filters.
+- `layout/` - the shell, sidebar, topbar and page container.
+- `domains/<name>/` - one folder per feature (`auth`, `dashboard`, `runners`, `costs`, `insights`, `reports`, `settings`, `teams`) with `pages/`, `components/`, `services/`, `models/` and lazy-loaded `*.routes.ts`.
+- `integration/` - route and API integration specs that run the real router, guards, interceptors and services against a faked HTTP backend.
 
-## Running end-to-end tests
+Rules to keep in mind:
 
-For end-to-end (e2e) testing, run:
+- **Barrel rule.** A domain exposes its public surface through its `index.ts`. Other domains import from the barrel, never from deep paths inside a domain.
+- **Services own logic and HTTP.** Components never inject `HttpClient`; only services call `ApiClientService`, which unwraps the API envelopes and maps failures to `ApiError`.
+- **Signals in a zoneless app.** Anything rendered must live in a signal (or arrive via an `@Input`/`async` boundary), because nothing triggers change detection implicitly. A guard spec fails the build when a page keeps render state in a plain field.
+- **Server is authoritative.** Aggregation, insights, exports and authorisation come from the API; the UI hides what the user cannot do but still handles 403s.
 
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Decisions are recorded as ADRs: see [docs/adr/README.md](docs/adr/README.md) for the index and the rules for adding or superseding one.

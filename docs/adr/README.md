@@ -24,7 +24,7 @@ An ADR captures one decision, its context, the alternatives considered and its c
 | [0005](0005-cookie-session-authentication.md) | Authenticate with a server cookie session and no tokens in JS | Accepted | 2026-12-09 |
 | [0006](0006-error-handling-retry-and-notifications.md) | Handle errors in one interceptor with GET-only retry | Accepted | 2026-12-09 |
 | [0007](0007-signals-for-render-state-zoneless.md) | Hold render state in signals in a zoneless app | Accepted | 2026-12-09 |
-| [0008](0008-smart-components-constructor-injection.md) | Inject smart components through the constructor | Accepted | 2026-12-09 |
+| [0008](0008-smart-components-constructor-injection.md) | Inject smart components through the constructor | Superseded by 0017 | 2026-12-09 |
 | [0009](0009-per-team-permissions.md) | Model permissions per team with the server authoritative | Accepted | 2026-12-09 |
 | [0010](0010-shared-report-filter-state.md) | Share report filter state in one FiltersService signal | Accepted | 2026-12-09 |
 | [0011](0011-server-side-aggregation-and-insights.md) | Compute aggregation and insights on the server | Accepted | 2026-12-09 |
@@ -32,3 +32,5 @@ An ADR captures one decision, its context, the alternatives considered and its c
 | [0013](0013-server-side-exports.md) | Export data through server endpoints fetched as Blob | Accepted | 2026-12-09 |
 | [0014](0014-repurpose-report-charts.md) | Repurpose the report charts to what the API provides | Accepted | 2026-12-09 |
 | [0015](0015-settings-map-to-api-governance.md) | Map the Settings tabs to the API's governance resources | Accepted | 2026-12-09 |
+| [0016](0016-team-membership-cache-per-session-user.md) | Cache team membership per session user and load it with the session | Accepted | 2026-12-09 |
+| [0017](0017-component-injection-styles.md) | Constructor injection in smart components; pure helpers allowed in presentational ones | Accepted | 2026-12-09 |
