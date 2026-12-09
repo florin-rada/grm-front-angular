@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { ActiveFilter, FilterDefinition, FilterOption } from '../../models/filter.model';
+import { ActiveFilter, FilterDefinition } from '../../models/filter.model';
 
 @Component({
   selector: 'app-filter-bar',

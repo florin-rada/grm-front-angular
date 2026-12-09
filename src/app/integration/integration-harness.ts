@@ -29,7 +29,10 @@ export function team(id: number, role: TeamSummary['role'] = 'member'): TeamSumm
   return { team: { id, name: `Team ${id}` }, role, member_count: 1, runner_count: 0 };
 }
 
-export type Reply = { status?: number; body: unknown };
+export interface Reply {
+  status?: number;
+  body: unknown;
+}
 export type Handler = (req: TestRequest) => Reply | undefined;
 
 export function configure(): { http: HttpTestingController; harness: Promise<RouterTestingHarness> } {
