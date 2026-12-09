@@ -1,5 +1,5 @@
 import { ChartSeries, ChartDataPoint } from '../../../shared/models/chart.model';
-import { Insight } from '../../insights/models/insight.model';
+import { InsightView } from '../../insights';
 
 export interface KpiSummary {
   totalRunners: number;
@@ -21,5 +21,5 @@ export interface DashboardData {
   costTrend: ChartSeries[];
   topOffenders: TopOffender[];
   costByTeam: ChartDataPoint[];
-  insights: Insight[];
+  insights: InsightView[];
 }

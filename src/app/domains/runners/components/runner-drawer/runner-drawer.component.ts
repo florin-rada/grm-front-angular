@@ -13,7 +13,7 @@ import { DrawerComponent } from '../../../../shared/ui/drawers/drawer.component'
 import { ButtonComponent } from '../../../../shared/ui/buttons/button.component';
 import { RunnerSummaryComponent } from '../runner-summary/runner-summary.component';
 import { Runner } from '../../models/runner.model';
-import { Insight } from '../../../insights/models/insight.model';
+import { InsightView } from '../../../insights';
 
 @Component({
   selector: 'app-runner-drawer',
@@ -25,7 +25,7 @@ import { Insight } from '../../../insights/models/insight.model';
 export class RunnerDrawerComponent implements OnChanges {
   @Input() runner: Runner | null = null;
   @Input() open = false;
-  @Input() insights: Insight[] | null = null;
+  @Input() insights: InsightView[] | null = null;
   @Input() insightsLoading = false;
   @Output() closed = new EventEmitter<void>();
   @Output() pause = new EventEmitter<string>();

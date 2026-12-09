@@ -1,15 +1,11 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
-import { InsightsEngineService } from '../../insights/services/insights-engine.service';
-import { Insight } from '../../insights/models/insight.model';
+import { InsightView } from '../../insights';
 
+/** Placeholder until the runners domain is wired to InsightsService.listForRunner. */
 @Injectable({ providedIn: 'root' })
 export class RunnerInsightsService {
-  private readonly insightsEngine = inject(InsightsEngineService);
-
-  getRunnerInsights(runnerId: string): Observable<Insight[]> {
-    const insights = this.insightsEngine.generateInsights({});
-    return of(insights).pipe(delay(300));
+  getRunnerInsights(_runnerId: string): Observable<InsightView[]> {
+    return of([]);
   }
 }

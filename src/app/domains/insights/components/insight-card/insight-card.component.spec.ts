@@ -1,79 +1,71 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { provideRouter } from '@angular/router';
 import { InsightCardComponent } from './insight-card.component';
-import { Insight } from '../../models/insight.model';
+import { InsightView } from '../../models/insight-view.model';
 
-const mockInsight: Insight = {
-  id: 'insight-001',
-  type: 'optimization',
-  title: 'Idle runner detected',
-  description: 'Runner has been idle for over 24 hours.',
-  severity: 'medium',
-  actionable: true,
-  suggestedAction: 'Pause the runner',
-  createdAt: new Date().toISOString(),
+const open: InsightView = {
+  insight: {
+    id: 5,
+    runner_id: 3,
+    type: 'high_failure_rate',
+    severity: 'critical',
+    detected_at: new Date().toISOString(),
+    resolved_at: null,
+    resolution: null,
+  },
+  view: {
+    title: 'High failure rate',
+    why: '42.5% of finished jobs failed (17/40).',
+    action: 'Review the recent failed jobs on this runner.',
+    severityRank: 0,
+  },
 };
 
 describe('InsightCardComponent', () => {
   let fixture: ComponentFixture<InsightCardComponent>;
-  let component: InsightCardComponent;
+  let el: HTMLElement;
+
+  const render = (item: InsightView, canResolve = false) => {
+    fixture.componentRef.setInput('item', item);
+    fixture.componentRef.setInput('canResolve', canResolve);
+    fixture.detectChanges();
+  };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [InsightCardComponent],
-    });
+    TestBed.configureTestingModule({ imports: [InsightCardComponent], providers: [provideRouter([])] });
     fixture = TestBed.createComponent(InsightCardComponent);
-    component = fixture.componentInstance;
-    component.insight = { ...mockInsight };
+    el = fixture.nativeElement;
   });
 
-  it('renders insight.title and insight.description', () => {
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.textContent).toContain(mockInsight.title);
-    expect(el.textContent).toContain(mockInsight.description);
+  it('renders title, severity badge, why, action and runner link', () => {
+    render(open);
+    expect(el.textContent).toContain('High failure rate');
+    expect(el.querySelector('app-status-badge')?.textContent?.toLowerCase()).toContain('critical');
+    expect(el.textContent).toContain('42.5% of finished jobs failed (17/40).');
+    expect(el.textContent).toContain('Review the recent failed jobs on this runner.');
+    expect(el.querySelector('a')?.getAttribute('href')).toBe('/runners/3');
   });
 
-  it('"Take Action" button only present when insight.actionable === true', () => {
-    component.insight = { ...mockInsight, actionable: true, suggestedAction: 'Pause the runner' };
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.textContent).toContain('Take Action');
+  it('shows Resolve only when canResolve, and emits the insight id', () => {
+    render(open, false);
+    expect(el.querySelector('button')).toBeNull();
+
+    render(open, true);
+    const ids: number[] = [];
+    fixture.componentInstance.resolve.subscribe((id) => ids.push(id));
+    const btn = el.querySelector('button') as HTMLButtonElement;
+    expect(btn.textContent).toContain('Resolve');
+    btn.click();
+    expect(ids).toEqual([5]);
   });
 
-  it('"Take Action" button absent when insight.actionable === false', () => {
-    component.insight = { ...mockInsight, actionable: false };
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.textContent).not.toContain('Take Action');
-  });
-
-  it('clicking dismiss button emits dismissed with insight.id', () => {
-    fixture.detectChanges();
-    let emittedId: string | undefined;
-    component.dismissed.subscribe((id: string) => { emittedId = id; });
-
-    const dismissBtn: HTMLButtonElement = fixture.nativeElement.querySelector('button[aria-label="Dismiss insight"]');
-    expect(dismissBtn).not.toBeNull();
-    dismissBtn.click();
-
-    expect(emittedId).toBe(mockInsight.id);
-  });
-
-  it('clicking "Take Action" emits actionTaken with insight.id', () => {
-    component.insight = { ...mockInsight, actionable: true, suggestedAction: 'Pause the runner' };
-    fixture.detectChanges();
-    let emittedId: string | undefined;
-    component.actionTaken.subscribe((id: string) => { emittedId = id; });
-
-    const el: HTMLElement = fixture.nativeElement;
-    // Find the app-button that contains "Take Action" text — click its host element
-    const appButton = Array.from(el.querySelectorAll('app-button')).find(
-      (btn) => btn.textContent?.includes('Take Action'),
-    ) as HTMLElement | undefined;
-    expect(appButton).not.toBeUndefined();
-    appButton!.click();
-
-    expect(emittedId).toBe(mockInsight.id);
+  it('shows resolution and no button for a resolved insight', () => {
+    render(
+      { ...open, insight: { ...open.insight, resolved_at: '2026-12-09T10:00:00Z', resolution: 'manual' } },
+      true,
+    );
+    expect(el.textContent).toContain('Resolved (manual)');
+    expect(el.querySelector('button')).toBeNull();
   });
 });

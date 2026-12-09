@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { DashboardService } from './dashboard.service';
 import { CostCalculationService } from '../../../shared/services/cost-calculation.service';
-import { InsightsService } from '../../insights/services/insights.service';
 
 describe('DashboardService', () => {
   let service: DashboardService;
@@ -13,19 +12,12 @@ describe('DashboardService', () => {
       calculateJobCost: vi.fn(),
       calculateRunnerCost: vi.fn(),
       calculateDelta: vi.fn(),
-      detectAnomaly: vi.fn(),
-    };
-
-    const mockInsightsService = {
-      getInsights: vi.fn().mockReturnValue(of([])),
-      dismissInsight: vi.fn(),
     };
 
     TestBed.configureTestingModule({
       providers: [
         DashboardService,
         { provide: CostCalculationService, useValue: mockCostCalc },
-        { provide: InsightsService, useValue: mockInsightsService },
       ],
     });
 

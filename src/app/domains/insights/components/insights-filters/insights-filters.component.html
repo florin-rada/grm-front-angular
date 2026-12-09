@@ -1,31 +1,56 @@
-<div class="flex flex-wrap gap-4 items-center">
-  <!-- Type filter -->
-  <div class="flex items-center gap-1">
-    <span class="text-xs text-gray-500 mr-1">Type:</span>
-    <button
-      *ngFor="let opt of typeOptions; trackBy: trackByValue"
-      class="px-3 py-1 rounded-full text-xs font-medium border transition-colors"
-      [ngClass]="activeFilter.type === opt.value || (!activeFilter.type && opt.value === '')
-        ? 'bg-blue-600 text-white border-blue-600'
-        : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'"
-      (click)="onTypeChange(opt.value)"
+<div class="flex flex-wrap gap-4 items-center text-xs text-gray-500">
+  <label class="flex items-center gap-1">
+    Status
+    <select
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-700"
+      aria-label="Status"
+      (change)="onStatus($any($event.target).value)"
     >
-      {{ opt.label }}
-    </button>
-  </div>
+      <option *ngFor="let o of statusOptions" [value]="o.value" [selected]="query.status === o.value">
+        {{ o.label }}
+      </option>
+    </select>
+  </label>
 
-  <!-- Severity filter -->
-  <div class="flex items-center gap-1">
-    <span class="text-xs text-gray-500 mr-1">Severity:</span>
-    <button
-      *ngFor="let opt of severityOptions; trackBy: trackByValue"
-      class="px-3 py-1 rounded-full text-xs font-medium border transition-colors"
-      [ngClass]="activeFilter.severity === opt.value || (!activeFilter.severity && opt.value === '')
-        ? 'bg-blue-600 text-white border-blue-600'
-        : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'"
-      (click)="onSeverityChange(opt.value)"
+  <label class="flex items-center gap-1">
+    Type
+    <select
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-700"
+      aria-label="Type"
+      (change)="onType($any($event.target).value)"
     >
-      {{ opt.label }}
-    </button>
-  </div>
+      <option value="">All</option>
+      <option *ngFor="let o of typeOptions" [value]="o.value" [selected]="query.types[0] === o.value">
+        {{ o.label }}
+      </option>
+    </select>
+  </label>
+
+  <label class="flex items-center gap-1">
+    Severity
+    <select
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-700"
+      aria-label="Severity"
+      (change)="onSeverity($any($event.target).value)"
+    >
+      <option value="">All</option>
+      <option *ngFor="let o of severityOptions" [value]="o.value" [selected]="query.severities[0] === o.value">
+        {{ o.label }}
+      </option>
+    </select>
+  </label>
+
+  <label class="flex items-center gap-1">
+    Runner
+    <select
+      class="border border-gray-300 rounded px-2 py-1 text-sm text-gray-700"
+      aria-label="Runner"
+      (change)="onRunner($any($event.target).value)"
+    >
+      <option value="">All</option>
+      <option *ngFor="let o of runners" [value]="o.value" [selected]="query.runner_ids[0] === o.value">
+        {{ o.label }}
+      </option>
+    </select>
+  </label>
 </div>

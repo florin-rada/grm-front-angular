@@ -3,13 +3,11 @@ import { Observable, of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { DashboardData } from '../models/dashboard.model';
 import { CostCalculationService } from '../../../shared/services/cost-calculation.service';
-import { InsightsService } from '../../insights/services/insights.service';
 import { ChartDataPoint, ChartSeries } from '../../../shared/models/chart.model';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly costCalc = inject(CostCalculationService);
-  private readonly insightsService = inject(InsightsService);
 
   getDashboardData(): Observable<DashboardData> {
     const today = new Date();

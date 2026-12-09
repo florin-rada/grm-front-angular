@@ -75,11 +75,4 @@ export class CostCalculationService {
     const direction = value > 0 ? 'up' : value < 0 ? 'down' : 'flat';
     return { value, percent, direction };
   }
-
-  /** Kept for the legacy insights engine until Task 10 rewrites it. */
-  detectAnomaly(series: number[], thresholdMultiplier = 1.5): boolean {
-    if (series.length < 2) return false;
-    const avg = series.reduce((a, b) => a + b, 0) / series.length;
-    return series[series.length - 1] > avg * thresholdMultiplier;
-  }
 }

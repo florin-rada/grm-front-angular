@@ -1,22 +1,35 @@
 <app-page-container pageTitle="Insights">
   <div class="mb-4">
     <app-insights-filters
-      [activeFilter]="currentFilter"
-      (filterChange)="onFilterChange($event)"
+      [query]="query()"
+      [runners]="runners()"
+      (queryChange)="onQueryChange($event)"
     ></app-insights-filters>
   </div>
 
-  <app-page-spinner *ngIf="insightsData.state === 'loading'"></app-page-spinner>
-
   <app-error-state
-    *ngIf="insightsData.state === 'error'"
-    [message]="insightsData.error ?? 'Failed to load insights'"
-    (retry)="loadInsights()"
+    *ngIf="data().state === 'error'"
+    [message]="data().error ?? 'Failed to load insights'"
+    (retry)="load()"
   ></app-error-state>
 
-  <app-insights-feed
-    *ngIf="insightsData.state === 'success'"
-    [insights]="insightsData.data"
-    (dismissed)="onDismiss($event)"
-  ></app-insights-feed>
+  <ng-container *ngIf="data().state !== 'error'">
+    <app-insights-feed
+      [insights]="data().data?.items ?? null"
+      [loading]="data().state === 'loading' || data().state === 'idle'"
+      [canResolve]="canResolve"
+      [resolvingId]="resolvingId()"
+      [emptyMessage]="emptyMessage"
+      (resolve)="onResolve($event)"
+    ></app-insights-feed>
+
+    <app-pagination
+      *ngIf="data().data as page"
+      [total]="page.total"
+      [page]="page.page"
+      [pageSize]="page.per_page"
+      (pageChange)="onPageChange($event)"
+      (pageSizeChange)="onPageSizeChange($event)"
+    ></app-pagination>
+  </ng-container>
 </app-page-container>

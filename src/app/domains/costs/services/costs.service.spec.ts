@@ -13,7 +13,6 @@ describe('CostsService', () => {
       calculateJobCost: vi.fn(),
       calculateRunnerCost: vi.fn(),
       calculateDelta: vi.fn(),
-      detectAnomaly: vi.fn(),
     };
 
     const mockDateAggregation = {

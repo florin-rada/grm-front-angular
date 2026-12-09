@@ -1,30 +1,51 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { delay } from 'rxjs/operators';
-import { Insight, InsightFilter } from '../models/insight.model';
+import { Observable, map } from 'rxjs';
+import { ApiClientService, QueryParams } from '../../../core/services/api-client.service';
+import { Insight, Page, PageRequest } from '../../../core/api/api.types';
+import { InsightQuery, InsightView } from '../models/insight-view.model';
 import { InsightsEngineService } from './insights-engine.service';
 
 @Injectable({ providedIn: 'root' })
 export class InsightsService {
+  private readonly api = inject(ApiClientService);
   private readonly engine = inject(InsightsEngineService);
 
-  getInsights(filter?: InsightFilter): Observable<Insight[]> {
-    const all = this.engine.generateInsights({});
-    const filtered = this.applyFilter(all, filter);
-    return of(filtered).pipe(delay(400));
+  list(q: InsightQuery, p: PageRequest): Observable<Page<InsightView>> {
+    return this.fetch('/insights', q, p);
   }
 
-  dismissInsight(_id: string): Observable<void> {
-    return of(void 0).pipe(delay(200));
+  listForRunner(
+    runnerId: number,
+    q: Omit<InsightQuery, 'runner_ids'>,
+    p: PageRequest,
+  ): Observable<Page<InsightView>> {
+    return this.fetch(`/runners/${runnerId}/insights`, q, p);
   }
 
-  private applyFilter(insights: Insight[], filter?: InsightFilter): Insight[] {
-    if (!filter) return insights;
-    return insights.filter((i) => {
-      if (filter.type && i.type !== filter.type) return false;
-      if (filter.severity && i.severity !== filter.severity) return false;
-      if (filter.team && i.team !== filter.team) return false;
-      return true;
-    });
+  /** A 409 (already resolved) surfaces as the interceptor's ApiError for the caller. */
+  resolve(id: number): Observable<InsightView> {
+    return this.api.put<Insight>(`/insights/${id}/resolve`).pipe(map((i) => this.toView(i)));
+  }
+
+  private fetch(
+    path: string,
+    q: Omit<InsightQuery, 'runner_ids'> & Partial<Pick<InsightQuery, 'runner_ids'>>,
+    p: PageRequest,
+  ): Observable<Page<InsightView>> {
+    const params: QueryParams = {
+      status: q.status,
+      type: q.types,
+      severity: q.severities,
+      runner_id: q.runner_ids,
+      page: p.page,
+      per_page: p.per_page,
+    };
+    return this.api.getPage<Insight>(path, params).pipe(
+      map((page) => ({ ...page, items: this.engine.sort(page.items.map((i) => this.toView(i))) })),
+    );
+  }
+
+  private toView(insight: Insight): InsightView {
+    return { insight, view: this.engine.present(insight) };
   }
 }

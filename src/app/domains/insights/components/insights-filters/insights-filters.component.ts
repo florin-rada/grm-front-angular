@@ -1,51 +1,60 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-} from '@angular/core';
-import { NgClass, NgFor } from '@angular/common';
-import { InsightFilter } from '../../models/insight.model';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { NgFor } from '@angular/common';
+import { INSIGHT_SEVERITIES, INSIGHT_TYPES } from '../../../../core/api/api.types';
+import { FilterOption } from '../../../../shared/models/filter.model';
+import { InsightQuery, InsightStatusFilter } from '../../models/insight-view.model';
 
-interface FilterOption {
-  label: string;
-  value: string;
-}
+const TYPE_LABELS: Record<string, string> = {
+  idle: 'Idle',
+  zombie: 'Unreachable',
+  underutilized: 'Underutilized',
+  high_failure_rate: 'High failure rate',
+  cost_spike: 'Cost spike',
+  sync_failure: 'Sync failure',
+};
 
 @Component({
   selector: 'app-insights-filters',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, NgFor],
+  imports: [NgFor],
   templateUrl: './insights-filters.component.html',
 })
 export class InsightsFiltersComponent {
-  @Input() activeFilter: InsightFilter = {};
-  @Output() filterChange = new EventEmitter<InsightFilter>();
+  @Input({ required: true }) query!: InsightQuery;
+  @Input() runners: FilterOption[] = [];
+  @Output() queryChange = new EventEmitter<InsightQuery>();
 
-  readonly typeOptions: FilterOption[] = [
-    { label: 'All', value: '' },
-    { label: 'Optimization', value: 'optimization' },
-    { label: 'Anomaly', value: 'anomaly' },
-    { label: 'Warning', value: 'warning' },
-    { label: 'Info', value: 'info' },
+  readonly statusOptions: { label: string; value: InsightStatusFilter }[] = [
+    { label: 'Open', value: 'open' },
+    { label: 'Resolved', value: 'resolved' },
+    { label: 'All', value: 'all' },
   ];
+  readonly typeOptions = INSIGHT_TYPES.map((t) => ({ label: TYPE_LABELS[t] ?? t, value: t }));
+  readonly severityOptions = INSIGHT_SEVERITIES.map((s) => ({
+    label: s.charAt(0).toUpperCase() + s.slice(1),
+    value: s,
+  }));
 
-  readonly severityOptions: FilterOption[] = [
-    { label: 'All', value: '' },
-    { label: 'High', value: 'high' },
-    { label: 'Medium', value: 'medium' },
-    { label: 'Low', value: 'low' },
-  ];
-
-  trackByValue = (_: number, opt: FilterOption) => opt.value;
-
-  onTypeChange(value: string): void {
-    this.filterChange.emit({ ...this.activeFilter, type: value || undefined });
+  onStatus(value: string): void {
+    this.queryChange.emit({ ...this.query, status: value as InsightStatusFilter });
   }
 
-  onSeverityChange(value: string): void {
-    this.filterChange.emit({ ...this.activeFilter, severity: value || undefined });
+  onType(value: string): void {
+    this.queryChange.emit({
+      ...this.query,
+      types: value ? [value as InsightQuery['types'][number]] : [],
+    });
+  }
+
+  onSeverity(value: string): void {
+    this.queryChange.emit({
+      ...this.query,
+      severities: value ? [value as InsightQuery['severities'][number]] : [],
+    });
+  }
+
+  onRunner(value: string): void {
+    this.queryChange.emit({ ...this.query, runner_ids: value ? [Number(value)] : [] });
   }
 }

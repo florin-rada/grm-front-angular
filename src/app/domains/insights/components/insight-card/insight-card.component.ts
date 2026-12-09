@@ -1,43 +1,31 @@
 import { NgIf } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  EventEmitter,
-  Input,
-  Output,
-} from '@angular/core';
-import { Insight } from '../../models/insight.model';
-import { ButtonComponent } from '../../../../shared/ui/buttons/button.component';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { APP_PATHS } from '../../../../core/config/app-paths';
+import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { StatusBadgeComponent } from '../../../../shared/ui/badges/status-badge.component';
+import { InsightView } from '../../models/insight-view.model';
 
 @Component({
   selector: 'app-insight-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIf, ButtonComponent, StatusBadgeComponent],
+  imports: [NgIf, RouterLink, StatusBadgeComponent, RelativeTimePipe],
   templateUrl: './insight-card.component.html',
 })
 export class InsightCardComponent {
-  @Input() insight!: Insight;
-  @Output() dismissed = new EventEmitter<string>();
-  @Output() actionTaken = new EventEmitter<string>();
+  @Input({ required: true }) item!: InsightView;
+  @Input() canResolve = false;
+  @Input() resolving = false;
+  @Output() resolve = new EventEmitter<number>();
 
-  get typeIcon(): string {
-    const icons: Record<Insight['type'], string> = {
-      optimization: '⚡',
-      anomaly: '🔴',
-      warning: '⚠️',
-      info: 'ℹ️',
-    };
-    return icons[this.insight.type];
+  get runnerLink(): string | null {
+    const id = this.item.insight.runner_id;
+    return id === undefined ? null : APP_PATHS.runner(id);
   }
 
-  get severityStatus(): 'active' | 'warning' | 'offline' | 'idle' {
-    const map: Record<Insight['severity'], 'active' | 'warning' | 'offline' | 'idle'> = {
-      high: 'offline',
-      medium: 'warning',
-      low: 'idle',
-    };
-    return map[this.insight.severity];
+  onResolve(): void {
+    const id = this.item.insight.id;
+    if (id !== undefined) this.resolve.emit(id);
   }
 }

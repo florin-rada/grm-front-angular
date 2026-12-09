@@ -9,7 +9,7 @@ import { InsightsFeedComponent } from '../../../insights/components/insights-fee
 import { MoneyPipe } from '../../../../shared/pipes/money.pipe';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
 import { Runner } from '../../models/runner.model';
-import { Insight } from '../../../insights/models/insight.model';
+import { InsightView } from '../../../insights';
 
 @Component({
   selector: 'app-runner-summary',
@@ -20,7 +20,7 @@ import { Insight } from '../../../insights/models/insight.model';
 })
 export class RunnerSummaryComponent {
   @Input() runner: Runner | null = null;
-  @Input() insights: Insight[] | null = null;
+  @Input() insights: InsightView[] | null = null;
   @Input() loading = false;
 
   trackByTag = (_: number, tag: string) => tag;

@@ -24,7 +24,7 @@ import {
 } from '../../services/runners.service';
 import { RunnerInsightsService } from '../../services/runner-insights.service';
 import { Runner, RunnerFilter } from '../../models/runner.model';
-import { Insight } from '../../../insights/models/insight.model';
+import { InsightView } from '../../../insights';
 import { RunnerFiltersComponent } from '../../components/runner-filters/runner-filters.component';
 import { RunnerTableComponent } from '../../components/runner-table/runner-table.component';
 import { RunnerDrawerComponent } from '../../components/runner-drawer/runner-drawer.component';
@@ -54,7 +54,7 @@ export class RunnersPageComponent implements OnInit {
   runnersData: AsyncData<PaginatedResponse<Runner>> = asyncIdle();
   get isLoadingRunners(): boolean { return this.runnersData.state === 'loading'; }
   selectedRunner: Runner | null = null;
-  runnerInsights: AsyncData<Insight[]> = asyncIdle();
+  runnerInsights: AsyncData<InsightView[]> = asyncIdle();
   drawerOpen = false;
   currentFilter: RunnerFilter = {};
   pagination: PaginationParams = { page: 1, pageSize: 10 };
